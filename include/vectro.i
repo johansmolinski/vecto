@@ -145,7 +145,8 @@ VXERR_COUNT	equ	15
 vxs_SocketBase	rs.l	1		; the bsdsocket.library used
 vxs_UserData	rs.l	1		; the program's
 vxs_WaitHook	rs.l	1		; d0 = socket, d1 = 0 read / 1 write:
-					; d0 = 1 ready, 0 stop (vxs_Error set)
+					; d0 = 1 ready, 0 failed (it may set
+					; vxs_Error, else VXERR_ABORT)
 					; 0: the library waits (WaitSelect)
 vxs_SigMask	rs.l	1		; more signals for its wait (Ctrl-C
 					; always stops it)

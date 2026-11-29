@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Host side of aminet.script: the window lists comm/tcp, then quits."""
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "velox", "test"))
+from xdrive import Amiga, wait_log  # noqa: E402
+
+r = sys.argv[1]
+out = open(os.path.join(r, "aminet.driver"), "w")
+try:
+    a = Amiga()
+    t = time.time()
+    wait_log(os.path.join(r, "a-gui.log"), "entries", timeout=120)
+    out.write("listed in %.1f s\n" % (time.time() - t))
+    time.sleep(1)
+    a.shot(os.path.join(r, "aminet-gui.png"))
+    a.key("amiga+q")
+    out.write("ok\n")
+except Exception as e:
+    out.write("FAIL " + repr(e) + "\n")
+    try:
+        Amiga().key("amiga+q")
+    except Exception:
+        pass
+out.close()

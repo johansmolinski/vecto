@@ -1,0 +1,15 @@
+; aminet (manual): the real Aminet, main.aminet.net (aminet.host)
+Echo >VECTRO:r/aminet.txt "aminet"
+VECTRO:Vectro ftp://main.aminet.net/comm/tcp/ >VECTRO:r/a-list.out
+Echo >>VECTRO:r/aminet.txt "list rc=$RC"
+VECTRO:Vectro ftp://main.aminet.net/comm/tcp/AbDial.readme TO=VECTRO:r/ >VECTRO:r/a-get.out
+Echo >>VECTRO:r/aminet.txt "get rc=$RC"
+MakeDir VECTRO:r/ab
+VECTRO:Vectro ftp://main.aminet.net/comm/tcp/Ab#?.readme TO=VECTRO:r/ab >VECTRO:r/a-pattern.out
+Echo >>VECTRO:r/aminet.txt "pattern rc=$RC"
+VECTRO:Vectro CMD="open main.aminet.net; cd util/arc; pwd; size lha.run" >VECTRO:r/a-cmd.out
+Echo >>VECTRO:r/aminet.txt "cmd rc=$RC"
+Echo >VECTRO:r/aminet.start ""
+VECTRO:Vectro GUI ftp://main.aminet.net/comm/tcp/ LOG=VECTRO:r/a-gui.log
+Echo >>VECTRO:r/aminet.txt "gui rc=$RC"
+Echo >>VECTRO:r/aminet.txt "done"

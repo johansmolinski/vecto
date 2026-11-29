@@ -147,6 +147,7 @@ WaitSock:
 	move.l	vxs_WaitHook(a4),a1
 	cmp.w	#0,a1
 	beq.s	.own
+	clr.l	vxs_Error(a4)		; (the hook may say why it failed)
 	move.l	a4,a0
 	jsr	(a1)
 	tst.l	d0
