@@ -21,6 +21,10 @@ program) and `vecto.library` (the FTP engine, shared with Velox's
   session), `gui.s` (the window), `xfer.s` (transfers, patterns, trees
   for both), `dir.s` (directories read into memory, sorted), `out.s`
   (output, numbers, sizes, dates, error texts).
+- `gfx/icon-mwb.png`: the icon (MagicWB's 8 colours), drawn by
+  `tools/vecticon.py`: a cart carrying a page and a disk, on its way
+  (vecto is Latin for "I carry": Vecto carries files). Change the
+  script, not the picture.
 - `test/`: `vxtest.s` + `unit/*.vt` (vamos), `amiga/` (emulator
   tests), `ftpserver.py` (the test FTP server), `ftproot/` + `mkroot.py`
   (its files).
