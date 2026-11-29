@@ -78,7 +78,8 @@ dist: all
 	cp build/Vectro build/dist/Vectro/Vectro
 	cp build/vectro.library build/dist/Vectro/Libs/
 	cp include/vectro.i build/dist/Vectro/Libs/
-	$(PY) $(VELOX)/tools/mkicon.py gfx/icon-mwb.png build/dist/Vectro/Vectro.info
+	$(PY) $(VELOX)/tools/mkicon.py gfx/icon-mwb.png build/dist/Vectro/Vectro.info \
+		"(URL=ftp://aminet.net/pub/aminet/)" "(DRAWER=RAM:)" "(PUBSCREEN=Workbench)"
 	$(PY) $(VELOX)/tools/mkicon.py --drawer $(VELOX)/gfx/drawer-mwb.png build/dist/Vectro.info
 	cp README.md LICENSE build/dist/Vectro/
 	sed -e 's/%VERSION%/$(VERSION)/g' -e 's/%DATE%/$(DATE)/g' docs/Vectro.guide >build/dist/Vectro/Vectro.guide
