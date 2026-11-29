@@ -174,7 +174,7 @@ LVxNewSession:
 	tst.l	d0
 	beq.s	.x
 	move.l	d0,a4
-	move.l	a6,vs_SysBase(a4)
+	move.l	vb_SysBase(a5),vs_SysBase(a4)
 	move.l	vb_DOSBase(a5),vs_DOSBase(a4)
 	moveq	#-1,d0
 	move.l	d0,vs_Ctrl(a4)

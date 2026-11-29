@@ -105,7 +105,9 @@ g_Gui		rs.l	1		; the GUI runs (not the Shell)
 g_Tty		rs.l	1		; the output is a console
 g_Prompt	rs.l	1		; the input is a console: prompt
 g_Quiet		rs.l	1
-g_Verbose	rs.l	1		; show the server's replies
+g_Verbose	rs.l	1		; show all the server's replies
+g_Chatty	rs.l	1		; an interactive session or CMD=
+g_Echo		rs.l	1		; show the replies now (g_Chatty)
 g_Resume	rs.l	1
 g_Progress	rs.l	1		; progress lines (a console, not QUIET)
 g_Break		rs.l	1		; Ctrl-C seen: stop the batch

@@ -1,0 +1,26 @@
+; session: commands (CMD=, a script on the input), resuming, stopping
+Echo >VECTRO:r/session.txt "session"
+VECTRO:Vectro ftp://test:secret@127.0.0.1:2121/ CMD="cd pub; size big.bin; mkdir newdir; cd newdir; put VECTRO:t/cmds up.txt; rename up.txt up2.txt; ls; delete up2.txt; cdup; rmdir newdir; rmdir newdir; pwd" >VECTRO:r/s-cmd.out
+Echo >>VECTRO:r/session.txt "cmd rc=$RC"
+VECTRO:Vectro <VECTRO:t/cmds >VECTRO:r/s-script.out
+Echo >>VECTRO:r/session.txt "script rc=$RC"
+VECTRO:Vectro <VECTRO:t/cmds2 >VECTRO:r/s-script2.out
+Echo >>VECTRO:r/session.txt "script2 rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:2121/pub/big.bin TO=VECTRO:t/partial.bin RESUME >VECTRO:r/s-resume.out
+Echo >>VECTRO:r/session.txt "resume rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:2121/incoming/ PUT VECTRO:t/upbig.bin RESUME >VECTRO:r/s-upresume.out
+Echo >>VECTRO:r/session.txt "upresume rc=$RC"
+Run >NIL: VECTRO:Vectro ftp://127.0.0.1:2123/slow.bin TO=VECTRO:r/slow.bin >VECTRO:r/s-slow.out
+Wait 4
+Status >ENV:vxcli COMMAND=VECTRO:Vectro
+Break `Type ENV:vxcli`
+Wait 3
+Echo >>VECTRO:r/session.txt "slow stopped"
+Avail >NIL: FLUSH
+Echo >>VECTRO:r/session.txt "mem_before " NOLINE
+Avail >>VECTRO:r/session.txt TOTAL
+VECTRO:Vectro <VECTRO:t/cmds >NIL:
+Avail >NIL: FLUSH
+Echo >>VECTRO:r/session.txt "mem_after " NOLINE
+Avail >>VECTRO:r/session.txt TOTAL
+Echo >>VECTRO:r/session.txt "done"

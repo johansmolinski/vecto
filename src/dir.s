@@ -120,6 +120,7 @@ NewBlock:
 	clr.l	(a0)+
 	clr.l	(a0)+
 	move.l	#4096,(a0)
+	tst.l	d0
 .x:	rts
 
 ; FreeDir - a0 = block or 0
@@ -288,6 +289,7 @@ Compare:
 	ext.w	d0
 	ext.l	d0
 	neg.l	d0
+	tst.l	d0
 	rts
 .name:	lea	dr_Name(a0),a0
 	lea	dr_Name(a1),a1

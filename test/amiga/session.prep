@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""session.prep: files for session.script (argv[1] = build/t)"""
+import os
+import sys
+
+t = sys.argv[1]
+root = os.path.join(t, "..", "ftproot")
+
+
+def data(n, k=7):
+    return bytes((i * k + 13) % 251 for i in range(n))
+
+
+big = data(300000)
+open(os.path.join(t, "partial.bin"), "wb").write(big[:100000])
+open(os.path.join(t, "upbig.bin"), "wb").write(big)
+open(os.path.join(root, "incoming", "upbig.bin"), "wb").write(big[:120000])
+os.makedirs(os.path.join(t, "updir", "sub"), exist_ok=True)
+open(os.path.join(t, "updir", "one.txt"), "w").write("one\n")
+open(os.path.join(t, "updir", "sub", "two.txt"), "w").write("two\n")
+with open(os.path.join(t, "cmds"), "w") as f:
+    f.write("open 127.0.0.1 2121\n")
+    f.write("cd pub\n")
+    f.write("pwd\n")
+    f.write('get "with space.txt" VECTRO:r/s-space.txt\n')
+    f.write("lcd VECTRO:r\n")
+    f.write("mget #?.txt\n")
+    f.write("cd /incoming\n")
+    f.write("putdir VECTRO:t/updir\n")
+    f.write("mput VECTRO:t/updir/#?.txt\n")
+    f.write("nls\n")
+    f.write("cd /nonexistent\n")
+    f.write("get never.txt\n")
+with open(os.path.join(t, "cmds2"), "w") as f:
+    f.write("open 127.0.0.1:2121/pub/aminet/\n")
+    f.write("mirror util VECTRO:r/m-util\n")
+    f.write("passive\nactive\nstatus\nascii\nbinary\n")
+    f.write("quote NOOP\n")
+    f.write("site CHMOD 644 x\n")
+    f.write("bogus\n")
+    f.write("close\n")
+    f.write("ls\n")

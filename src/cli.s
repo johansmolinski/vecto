@@ -78,16 +78,16 @@ CliMain:
 	beq.s	.inter
 	bsr	OneShot			; a job on the command line
 	bra.s	.end
-.inter:	move.l	g_Args+ARG_CMD(a4),d0
+.inter:	tst.l	g_Quiet(a4)		; a session: the server's words
+	bne.s	.q			; shown (not all: "verbose")
+	moveq	#1,d0
+	move.l	d0,g_Chatty(a4)
+.q:	move.l	g_Args+ARG_CMD(a4),d0
 	beq.s	.loop
 	move.l	d0,a0
 	bsr	RunCmds
 	bra.s	.end
-.loop:	tst.l	g_Quiet(a4)		; the interactive session: the
-	bne.s	.lp			; server's words shown
-	moveq	#1,d0
-	move.l	d0,g_Verbose(a4)
-.lp:	bsr	Interactive
+.loop:	bsr	Interactive
 .end:	move.l	g_Sess(a4),a0
 	VX	VxQuit
 	move.l	g_Sess(a4),a0
@@ -127,6 +127,7 @@ CFail:	moveq	#RC_ERROR,d0
 OpenUrl:
 	movem.l	d2/a2-a3,-(sp)
 	move.l	d0,d2
+	move.l	g_Chatty(a4),g_Echo(a4)
 	move.l	g_Sess(a4),a3
 	tst.l	vs_Connected(a3)
 	beq.s	.c
@@ -171,7 +172,9 @@ OpenUrl:
 .ok:	moveq	#1,d0
 	bra.s	.x
 .fail:	bsr	CFail
-.x:	movem.l	(sp)+,d2/a2-a3
+.x:	clr.l	g_Echo(a4)
+	movem.l	(sp)+,d2/a2-a3
+	tst.l	d0
 	rts
 
 ; ReadPassword - read a password into a0 (VU_USER bytes), not shown
@@ -255,9 +258,12 @@ OneShot:
 	lea	g_Url+vu_Pass(a4),a1
 	bsr	CopyUser
 .np:	moveq	#0,d0
-	tst.l	g_Args+ARG_CMD(a4)	; CMD: commands in its directory
-	beq.s	.o
-	moveq	#1,d0
+	tst.l	g_Args+ARG_CMD(a4)	; CMD: commands in its directory,
+	beq.s	.o			; the server's words shown
+	tst.l	g_Quiet(a4)
+	bne.s	.o1
+	move.l	#1,g_Chatty(a4)
+.o1:	moveq	#1,d0
 .o:	bsr	OpenUrl
 	beq	.x
 	move.l	g_Args+ARG_CMD(a4),d0
@@ -646,8 +652,18 @@ ReplyHook:
 	move.l	a4,-(sp)
 	lea	G,a4
 	tst.l	g_Verbose(a4)
+	bne.s	.show
+	tst.l	g_Echo(a4)		; (not FEAT's list)
 	beq.s	.x
-	move.l	a1,a0
+	cmp.b	#' ',(a1)
+	beq.s	.x
+	cmp.b	#'2',(a1)
+	bne.s	.show
+	cmp.b	#'1',1(a1)
+	bne.s	.show
+	cmp.b	#'1',2(a1)
+	beq.s	.x
+.show:	move.l	a1,a0
 	jsr	PutStr
 	jsr	PutNL
 .x:	move.l	(sp)+,a4
@@ -692,6 +708,10 @@ SimpleQuiet:
 Simp:	movem.l	d2/a2,-(sp)
 	move.l	d1,d2
 	move.l	a1,a2
+	tst.l	d2
+	beq.s	.ne
+	move.l	g_Chatty(a4),g_Echo(a4)
+.ne:
 	lea	g_Tmp(a4),a1
 	jsr	StrCopy
 	move.l	a2,d0
@@ -709,6 +729,8 @@ Simp:	movem.l	d2/a2,-(sp)
 	beq.s	.f
 	tst.l	g_Verbose(a4)		; (the reply was shown)
 	bne.s	.f
+	tst.l	g_Echo(a4)
+	bne.s	.f
 	lea	SVectro(pc),a0
 	jsr	PutStr
 	move.l	g_Sess(a4),a0
@@ -723,7 +745,9 @@ Simp:	movem.l	d2/a2,-(sp)
 	jsr	PutError
 	bra.s	.f
 .ok:	moveq	#1,d0
-.x:	movem.l	(sp)+,d2/a2
+.x:	clr.l	g_Echo(a4)
+	movem.l	(sp)+,d2/a2
+	tst.l	d0
 	rts
 
 ;--------------------------------------------------------------------
@@ -1120,19 +1144,17 @@ CmdPwd:	moveq	#0,d0
 	VX	VxPwd
 	tst.l	d0
 	beq.s	.f
-	tst.l	g_Verbose(a4)
-	bne.s	.ok
 	move.l	d0,a0
 	jsr	PutStr
 	jsr	PutNL
-.ok:	moveq	#1,d0
+	moveq	#1,d0
 .x:	rts
 .f:	suba.l	a0,a0
 	jsr	PutError
 	moveq	#0,d0
 	rts
 
-CmdLcd:	movem.l	d2,-(sp)
+CmdLcd:	movem.l	d2-d3,-(sp)
 	cmp.l	#2,g_Argc(a4)
 	blo.s	.show
 	move.l	g_Argv+4(a4),d1
@@ -1148,10 +1170,16 @@ CmdLcd:	movem.l	d2,-(sp)
 	DOS	UnLock
 .show:	lea	MsgLocal(pc),a0
 	jsr	PutStr
+	moveq	#0,d1			; (the current drawer's lock)
+	DOS	CurrentDir
+	move.l	d0,d1
+	move.l	d0,-(sp)
+	DOS	CurrentDir
+	move.l	(sp)+,d1
 	lea	g_Tmp(a4),a0
-	move.l	a0,d1
-	move.l	#PATH_MAX,d2
-	DOS	GetCurrentDirName
+	move.l	a0,d2
+	move.l	#PATH_MAX,d3
+	DOS	NameFromLock
 	lea	g_Tmp(a4),a0
 	jsr	PutStr
 	jsr	PutNL
@@ -1163,7 +1191,7 @@ CmdLcd:	movem.l	d2,-(sp)
 	jsr	PutStr
 	jsr	PutNL
 	moveq	#0,d0
-.x:	movem.l	(sp)+,d2
+.x:	movem.l	(sp)+,d2-d3
 	rts
 
 MsgLocal:	dc.b	"Local drawer: ",0

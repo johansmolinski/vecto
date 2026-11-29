@@ -61,7 +61,7 @@ test: build/vxtest
 	test/unit.sh
 
 lint:
-	$(PY) tools/lint.py
+	$(PY) $(VELOX)/tools/lint.py lib/*.s src/*.s
 
 size: all
 	@s=$$(stat -c %s build/vectro.library); echo "vectro.library: $$s bytes ($$((s * 100 / $(LIB_BUDGET)))% of $(LIB_BUDGET))"

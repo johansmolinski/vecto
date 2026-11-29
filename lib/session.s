@@ -266,7 +266,8 @@ Cmd:
 	bsr.s	SendCmd
 	beq.s	.x
 	bra	ReadReply
-.x:	rts
+.x:	moveq	#0,d0
+	rts
 
 ;--------------------------------------------------------------------
 ; SendCmd - send "command argument" CR LF
@@ -276,46 +277,50 @@ Cmd:
 SendCmd:
 	tst.l	vs_Connected(a4)
 	beq.s	.noconn
-	move.l	a2,-(sp)
+	movem.l	a2-a3,-(sp)
+	move.l	a1,a3
 	lea	vs_Cmd(a4),a2
 	move.w	#LINE_MAX-1,d1
-	bsr.s	.copy
-	move.l	a1,d0
+	bsr.s	CopyCmd
+	move.l	a3,d0
 	beq.s	.end
 	move.b	#' ',(a2)+
-	move.l	a1,a0
-	bsr.s	.copy
-.end:	tst.w	d1
+	move.l	a3,a0
+	bsr.s	CopyCmd
+.end:	movem.l	(sp)+,a2-a3
+	tst.w	d1
 	bmi.s	.bad
-	move.b	#13,(a2)+
-	move.b	#10,(a2)+
-	move.l	a2,d1
+	move.b	#13,(a1)+		; (a1: the end)
+	move.b	#10,(a1)+
 	lea	vs_Cmd(a4),a0
+	move.l	a1,d1
 	sub.l	a0,d1
-	move.l	(sp)+,a2
 	move.l	vs_Ctrl(a4),d0
 	jmp	SendAll
-.bad:	move.l	(sp)+,a2
-	SETERR	VXERR_URL		; (CR/LF in it, or too long)
+.bad:	SETERR	VXERR_URL		; (CR/LF in it, or too long)
 	moveq	#0,d0
 	rts
 .noconn:
 	SETERR	VXERR_NOCONN
 	moveq	#0,d0
 	rts
-; copy a0 to a2 (d1 = room left, -1 when out of room or CR/LF met)
-.copy:	move.b	(a0)+,d0
-	beq.s	.cx
+
+; CopyCmd - copy a0 to a2; d1 = room left, -1 when out of room or CR/LF
+; met.  Out: a1 = a2 = the end (d0 changed)
+CopyCmd:
+	move.b	(a0)+,d0
+	beq.s	.x
 	cmp.b	#13,d0
-	beq.s	.cbad
+	beq.s	.bad
 	cmp.b	#10,d0
-	beq.s	.cbad
+	beq.s	.bad
 	subq.w	#1,d1
-	bmi.s	.cx
+	bmi.s	.x
 	move.b	d0,(a2)+
-	bra.s	.copy
-.cbad:	moveq	#-1,d1
-.cx:	rts
+	bra.s	CopyCmd
+.bad:	moveq	#-1,d1
+.x:	move.l	a2,a1
+	rts
 
 	xref	SendAll
 

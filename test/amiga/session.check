@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""checks for session.script"""
+import os
+import sys
+
+r = sys.argv[1]
+d = os.path.dirname(r)
+t = os.path.join(d, "..", "t")
+root = os.path.join(d, "..", "ftproot")
+res = open(r).read()
+fail = []
+
+
+def out(name):
+    return open(os.path.join(d, f"s-{name}.out"), "rb").read().decode("latin-1")
+
+
+def rc(name, want):
+    if f"{name} rc={want}" not in res.splitlines():
+        fail.append(f"{name}: expected rc={want}, got {[l for l in res.splitlines() if l.startswith(name + ' ')]}")
+
+
+def same(path, want):
+    if not os.path.exists(path):
+        fail.append(f"{path}: missing")
+    elif open(path, "rb").read() != want:
+        fail.append(f"{path}: differs ({os.path.getsize(path)} bytes, want {len(want)})")
+
+
+def data(n, k=7):
+    return bytes((i * k + 13) % 251 for i in range(n))
+
+
+rc("cmd", 10)               # the second rmdir fails
+c = out("cmd")
+for want in ("300000 bytes (292 KB)", "up2.txt", "550 Remove directory failed"):
+    if want not in c:
+        fail.append(f"cmd: no {want!r} in {c!r}")
+if "is the current directory" in c:
+    fail.append("cmd: went on after the failure")
+rc("script", 10)            # cd /nonexistent stops it
+s = out("script")
+for want in ('\n/pub\n', "230 Logged in", "readme.txt", "Local drawer: VECTRO:r"):
+    if want not in s:
+        fail.append(f"script: no {want!r}")
+if "never.txt" in s:
+    fail.append("script: went on after the failure")
+same(os.path.join(d, "s-space.txt"), b"A file with a space in its name\n")
+same(os.path.join(d, "readme.txt"), b"Line one\nLine two\nLine three\n")
+same(os.path.join(root, "incoming", "updir", "one.txt"), b"one\n")
+same(os.path.join(root, "incoming", "updir", "sub", "two.txt"), b"two\n")
+same(os.path.join(root, "incoming", "one.txt"), b"one\n")
+rc("script2", 10)           # bogus, then ls when closed
+s2 = out("script2")
+same(os.path.join(d, "m-util", "arc.lha"), data(5000, 3))
+for want in ("Active mode", "Passive mode", "Unknown command: bogus", "200 NOOP ok", "200 SITE CHMOD 644 x ok"):
+    if want not in s2:
+        fail.append(f"script2: no {want!r}")
+if "Not connected" in s2:
+    fail.append("script2: went on after the failure")
+rc("resume", 0)
+same(os.path.join(t, "partial.bin"), data(300000))
+log = open(os.path.join(d, "..", "ftp2121.log")).read().splitlines()
+if "REST 100000" not in log:
+    fail.append("resume: no REST 100000")
+rc("upresume", 0)
+same(os.path.join(root, "incoming", "upbig.bin"), data(300000))
+if "APPE upbig.bin" not in log and "APPE incoming/upbig.bin" not in log:
+    fail.append("upresume: no APPE")
+slow = out("slow")
+if "Stopped" not in slow:
+    fail.append(f"slow: {slow!r}")
+log3 = open(os.path.join(d, "..", "ftp2123.log")).read().splitlines()
+if "ABOR" not in log3:
+    fail.append("slow: no ABOR")
+mem = {k: v for k, v in (l.split() for l in res.splitlines() if l.startswith("mem_"))}
+print(f"memory: before={mem.get('mem_before')} after={mem.get('mem_after')}")
+# (more free after: the stopped background Vectro was still leaving)
+if int(mem.get("mem_after", 0)) < int(mem.get("mem_before", 1)):
+    fail.append("memory not fully returned")
+for f in fail:
+    print(f)
+sys.exit(1 if fail else 0)
