@@ -249,7 +249,7 @@ All but the host may be left out, and so may ftp://. Without a user, the login i
 
 The path is relative to the directory the login starts in, as RFC 1738 says. A second / (ftp://host//etc) or %2F makes it absolute. Characters may be written as %XX (a blank as %20, @ in a password as %40). A # is part of the path: Amiga patterns begin with it.
 
-;type=a makes a transfer ASCII, ;type=i binary.
+;type=a makes a transfer ASCII, ;type=i binary. In the Shell, put such an address in quotes: ; begins a comment there.
 
 @endnode
 

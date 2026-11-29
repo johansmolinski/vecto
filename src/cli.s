@@ -1540,10 +1540,11 @@ CmdShell:
 	lea	g_Raw(a4),a0		; after the '!'
 .s:	cmp.b	#'!',(a0)+
 	bne.s	.s
-	move.l	a0,d1
+	move.l	a0,-(sp)
+	jsr	FlushOut		; (it changes d1)
+	move.l	(sp)+,d1
 	moveq	#0,d2
 	move.l	g_StdOut(a4),d3
-	jsr	FlushOut
 	DOS	Execute
 	movem.l	(sp)+,d2-d3
 	moveq	#1,d0

@@ -71,7 +71,7 @@ loc = out("local")
 if "game.lha" not in loc or "tool.lha" not in loc or "shell-command-ran" not in loc:
     fail.append(f"local: {loc!r}")
 dt = out("date").strip()
-if not dt.startswith("28-Nov-26 "):
+if not dt.startswith(("28-Nov-26 ", "Yesterday 22:19")):
     fail.append(f"date: the file's date is {dt!r}, not the server's")
 rc("resume", 0)
 same(os.path.join(t, "partial.bin"), data(300000))

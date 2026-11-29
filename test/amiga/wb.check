@@ -19,7 +19,8 @@ if "exit rc=0" not in res:
     fail = True
 mem = {k: v for k, v in (l.split() for l in res.splitlines() if l.startswith("mem_"))}
 print(f"memory: before={mem.get('mem_before')} after={mem.get('mem_after')}")
-if mem.get("mem_before") != mem.get("mem_after"):
+# (more free after is no leak: the first run's process was still leaving)
+if int(mem.get("mem_after", 0)) < int(mem.get("mem_before", 1)):
     print("memory not fully returned")
     fail = True
 sys.exit(1 if fail else 0)

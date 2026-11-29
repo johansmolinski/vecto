@@ -11,7 +11,7 @@ VECTRO:Vectro ftp://127.0.0.1:2121/pub/aminet game.lha tool.lha TO=VECTRO:r/file
 Echo >>VECTRO:r/session.txt "files rc=$RC"
 VECTRO:Vectro ftp://127.0.0.1:2121/pub/empty/ PUT ALL VECTRO:t/updir >VECTRO:r/s-putall.out
 Echo >>VECTRO:r/session.txt "putall rc=$RC"
-VECTRO:Vectro ftp://127.0.0.1:2121/pub/readme.txt;type=a TO=VECTRO:r/typea.txt >VECTRO:r/s-typea.out
+VECTRO:Vectro "ftp://127.0.0.1:2121/pub/readme.txt;type=a" TO=VECTRO:r/typea.txt >VECTRO:r/s-typea.out
 Echo >>VECTRO:r/session.txt "typea rc=$RC"
 VECTRO:Vectro CMD="lls VECTRO:r/files; !Echo shell-command-ran" >VECTRO:r/s-local.out
 Echo >>VECTRO:r/session.txt "local rc=$RC"
