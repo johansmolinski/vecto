@@ -1,15 +1,15 @@
 ; aminet (manual): the real Aminet, main.aminet.net (aminet.host)
-Echo >VECTRO:r/aminet.txt "aminet"
-VECTRO:Vectro ftp://main.aminet.net/comm/tcp/ >VECTRO:r/a-list.out
-Echo >>VECTRO:r/aminet.txt "list rc=$RC"
-VECTRO:Vectro ftp://main.aminet.net/comm/tcp/AbDial.readme TO=VECTRO:r/ >VECTRO:r/a-get.out
-Echo >>VECTRO:r/aminet.txt "get rc=$RC"
-MakeDir VECTRO:r/ab
-VECTRO:Vectro ftp://main.aminet.net/comm/tcp/Ab#?.readme TO=VECTRO:r/ab >VECTRO:r/a-pattern.out
-Echo >>VECTRO:r/aminet.txt "pattern rc=$RC"
-VECTRO:Vectro CMD="open main.aminet.net; cd util/arc; pwd; size lha.run" >VECTRO:r/a-cmd.out
-Echo >>VECTRO:r/aminet.txt "cmd rc=$RC"
-Echo >VECTRO:r/aminet.start ""
-VECTRO:Vectro GUI ftp://main.aminet.net/comm/tcp/ LOG=VECTRO:r/a-gui.log
-Echo >>VECTRO:r/aminet.txt "gui rc=$RC"
-Echo >>VECTRO:r/aminet.txt "done"
+Echo >VECTO:r/aminet.txt "aminet"
+VECTO:Vecto ftp://main.aminet.net/comm/tcp/ >VECTO:r/a-list.out
+Echo >>VECTO:r/aminet.txt "list rc=$RC"
+VECTO:Vecto ftp://main.aminet.net/comm/tcp/AbDial.readme TO=VECTO:r/ >VECTO:r/a-get.out
+Echo >>VECTO:r/aminet.txt "get rc=$RC"
+MakeDir VECTO:r/ab
+VECTO:Vecto ftp://main.aminet.net/comm/tcp/Ab#?.readme TO=VECTO:r/ab >VECTO:r/a-pattern.out
+Echo >>VECTO:r/aminet.txt "pattern rc=$RC"
+VECTO:Vecto CMD="open main.aminet.net; cd util/arc; pwd; size lha.run" >VECTO:r/a-cmd.out
+Echo >>VECTO:r/aminet.txt "cmd rc=$RC"
+Echo >VECTO:r/aminet.start ""
+VECTO:Vecto GUI ftp://main.aminet.net/comm/tcp/ LOG=VECTO:r/a-gui.log
+Echo >>VECTO:r/aminet.txt "gui rc=$RC"
+Echo >>VECTO:r/aminet.txt "done"

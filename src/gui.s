@@ -1,5 +1,5 @@
 ;
-; gui.s - Vectro on Workbench: a window with the server's files on the
+; gui.s - Vecto on Workbench: a window with the server's files on the
 ;         left and a local drawer on the right (GadTools, the screen's
 ;         font, any size).  Transfers keep the window answering: the
 ;         library's waits pass its messages here (GuiSig), so Stop
@@ -14,7 +14,7 @@
 	include	"lvo/icon_lib.i"
 
 	xdef	GuiMain
-	xref	G,OpenVectroLib,StrCopy,StrLen,FmtNum,FmtSize,ErrorMsg
+	xref	G,OpenVectoLib,StrCopy,StrLen,FmtNum,FmtSize,ErrorMsg
 	xref	ReadRemoteDir,ReadLocalDir,FreeDir,DirIndex
 	xref	GetFile,PutFile,GetTree,PutTree,XferStart,Rate,Percent
 	xref	RemoteJoin,LocalJoin,BaseName
@@ -63,7 +63,7 @@ GuiMain:
 	moveq	#37,d0
 	EXEC	OpenLibrary
 	move.l	d0,g_AslBase(a4)
-	jsr	OpenVectroLib
+	jsr	OpenVectoLib
 	bne.s	.lib
 	lea	MsgNoLib(pc),a0
 	bsr	Alert
@@ -145,9 +145,9 @@ GfxName:	dc.b	"graphics.library",0
 GtName:		dc.b	"gadtools.library",0
 AslName:	dc.b	"asl.library",0
 IconName:	dc.b	"icon.library",0
-MsgNoLib:	dc.b	"Vectro needs vectro.library 1.",10
-		dc.b	"Copy it from Vectro/Libs to LIBS:.",0
-MsgNoTcp:	dc.b	"Vectro needs a TCP/IP stack",10
+MsgNoLib:	dc.b	"Vecto needs vecto.library 1.",10
+		dc.b	"Copy it from Vecto/Libs to LIBS:.",0
+MsgNoTcp:	dc.b	"Vecto needs a TCP/IP stack",10
 		dc.b	"(bsdsocket.library: Roadshow, AmiTCP, Miami).",0
 MsgHello:	dc.b	"Type an address (ftp://host/path) and press Return",0
 	even
@@ -207,7 +207,7 @@ Ask:	movem.l	a2-a3,-(sp)
 	clr.l	4(sp)
 	move.l	a0,12(sp)
 	move.l	a1,16(sp)
-	lea	SVectro(pc),a0
+	lea	SVecto(pc),a0
 	move.l	a0,8(sp)
 	move.l	g_Window(a4),a0
 	move.l	sp,a1
@@ -220,13 +220,13 @@ Ask:	movem.l	a2-a3,-(sp)
 	rts
 
 SOk:		dc.b	"OK",0
-SVectro:	dc.b	"Vectro",0
+SVecto:	dc.b	"Vecto",0
 	even
 
 ;--------------------------------------------------------------------
 ; Settings - the tool types (URL, DRAWER, PUBSCREEN) or the command
-; line's URL, else ENV:Vectro/Drawer and Vectro/Site; the sites
-; (ENV:Vectro/Sites).  g_Busy = 1: connect at once.
+; line's URL, else ENV:Vecto/Drawer and Vecto/Site; the sites
+; (ENV:Vecto/Sites).  g_Busy = 1: connect at once.
 ;--------------------------------------------------------------------
 Settings:
 	movem.l	d2-d4/a2-a3,-(sp)
@@ -318,9 +318,9 @@ Settings:
 	rts
 
 SRam:		dc.b	"RAM:",0
-VarDrawer:	dc.b	"Vectro/Drawer",0
-VarSite:	dc.b	"Vectro/Site",0
-VarSites:	dc.b	"Vectro/Sites",0
+VarDrawer:	dc.b	"Vecto/Drawer",0
+VarSite:	dc.b	"Vecto/Site",0
+VarSites:	dc.b	"Vecto/Sites",0
 TtUrl:		dc.b	"URL",0
 TtDrawer:	dc.b	"DRAWER",0
 TtScreen:	dc.b	"PUBSCREEN",0
@@ -353,7 +353,7 @@ SetEnv:	movem.l	d2-d4,-(sp)
 	movem.l	(sp)+,d2-d4
 	rts
 
-; LoadSites - ENV:Vectro/Sites (an address a line) into g_Sites
+; LoadSites - ENV:Vecto/Sites (an address a line) into g_Sites
 LoadSites:
 	movem.l	d2-d4/a2,-(sp)
 	move.l	g_Sites(a4),d0
@@ -552,7 +552,7 @@ OpenWin:
 .x:	movem.l	(sp)+,d2-d5/a2
 	rts
 
-STitle:	dc.b	"Vectro",0
+STitle:	dc.b	"Vecto",0
 	even
 
 ; Limits - the smallest window the gadgets fit in
@@ -1810,13 +1810,13 @@ About:	lea	MsgAbout(pc),a0
 	bra	Alert
 
 MsgAbout:
-	dc.b	"Vectro "
+	dc.b	"Vecto "
 	VERSION_STR
 	dc.b	" ("
 	VERSION_DATE
 	dc.b	")",10,10
 	dc.b	"An FTP client in 68k assembly,",10
-	dc.b	"with vectro.library, its engine.",10,10
+	dc.b	"with vecto.library, its engine.",10,10
 	dc.b	"Free software under the GNU GPL 3.",0
 	even
 
@@ -1903,7 +1903,7 @@ MsgBadUrl:	dc.b	"Not an FTP address: type ftp://host/path",0
 MsgConnecting:	dc.b	"Connecting to ",0
 SDots:		dc.b	"...",0
 MsgPassword:	dc.b	"Password",0
-STitleSep:	dc.b	"Vectro - ",0
+STitleSep:	dc.b	"Vecto - ",0
 SCwd:		dc.b	"CWD ",0
 SCdup:		dc.b	"CDUP",0
 SDele:		dc.b	"DELE ",0

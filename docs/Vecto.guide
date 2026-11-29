@@ -1,28 +1,28 @@
-@database Vectro.guide
-@$VER: Vectro.guide %VERSION% (%DATE%)
+@database Vecto.guide
+@$VER: Vecto.guide %VERSION% (%DATE%)
 @author Johan Smolinski
 @(c) 2026 Johan Smolinski
 @wordwrap
 
-@node Main "Vectro %VERSION%"
+@node Main "Vecto %VERSION%"
 
-@{b}Vectro %VERSION%@{ub}
+@{b}Vecto %VERSION%@{ub}
 An FTP client for AmigaOS, written in 68k assembly.
 
-   @{" Introduction       " link Intro}   What Vectro is
+   @{" Introduction       " link Intro}   What Vecto is
    @{" Requirements       " link Requirements}   What it needs
    @{" Installing         " link Installing}   Where it goes
 
    @{" The Shell command  " link Shell}   One command line, one job
    @{" Examples           " link Examples}   Fetching, sending, mirroring
    @{" The session        " link Session}   Commands, as in the classic ftp
-   @{" The window         " link Window}   Vectro on Workbench
+   @{" The window         " link Window}   Vecto on Workbench
    @{" Keys               " link Keys}   The window from the keyboard
    @{" Settings           " link Settings}   Tool types, variables, sites
 
    @{" Addresses          " link Addresses}   ftp://user:password@host:port/path
-   @{" Servers            " link Servers}   What Vectro copes with
-   @{" vectro.library     " link Library}   The engine, for other programs
+   @{" Servers            " link Servers}   What Vecto copes with
+   @{" vecto.library     " link Library}   The engine, for other programs
 
    @{" License            " link License}   GNU General Public License 3
    @{" Author             " link Author}   Source, contact
@@ -33,13 +33,13 @@ An FTP client for AmigaOS, written in 68k assembly.
 
 @{b}Introduction@{ub}
 
-Vectro fetches and sends files over FTP. It is three things in one small program:
+Vecto fetches and sends files over FTP. It is three things in one small program:
 
   - a Shell command that does one job a command line: fetch a file or the files matching a pattern, send files, mirror a directory with all in it, list a directory;
   - an interactive session with the commands of the classic ftp (open, cd, ls, get, mget, put, mput...), which also runs scripts;
   - a Workbench program: a window with the server's files on the left and a local drawer on the right.
 
-All of it is written in 68k assembly. The FTP engine is a shared library, vectro.library, which the web browser Velox uses for its ftp:// pages too.
+All of it is written in 68k assembly. The FTP engine is a shared library, vecto.library, which the web browser Velox uses for its ftp:// pages too.
 
 @endnode
 
@@ -57,9 +57,9 @@ All of it is written in 68k assembly. The FTP engine is a shared library, vectro
 
 @{b}Installing@{ub}
 
-Copy the Vectro drawer anywhere. Vectro finds vectro.library in its Libs drawer, so it works from there at once.
+Copy the Vecto drawer anywhere. Vecto finds vecto.library in its Libs drawer, so it works from there at once.
 
-To use ftp:// in Velox, copy Libs/vectro.library to LIBS:.
+To use ftp:// in Velox, copy Libs/vecto.library to LIBS:.
 
 @endnode
 
@@ -67,9 +67,9 @@ To use ftp:// in Velox, copy Libs/vectro.library to LIBS:.
 
 @{b}The Shell command@{ub}
 
-  Vectro [URL] [FILES...] [TO=drawer|file] [PUT] [LS] [ALL] [RESUME]
-         [ASCII] [ACTIVE] [QUIET] [VERBOSE] [USER=name] [PASSWORD=pw]
-         [CMD="command; command"] [GUI] [LOG=file]
+  Vecto [URL] [FILES...] [TO=drawer|file] [PUT] [LS] [ALL] [RESUME]
+        [ASCII] [ACTIVE] [QUIET] [VERBOSE] [USER=name] [PASSWORD=pw]
+        [CMD="command; command"] [GUI] [LOG=file]
 
   URL       the server, and what to fetch or list (see @{" Addresses " link Addresses})
   FILES     the files to fetch from the URL's directory; with PUT, the local files to send (patterns allowed)
@@ -91,9 +91,9 @@ What happens with a URL alone: a directory (ending with /) is listed, with ALL f
 
 On a console, a transfer shows a progress line that ends with the size and the speed. Ctrl-C stops the transfer under way and the rest of the batch.
 
-Return codes: 0 all went well; 10 something failed (a file of a batch, a command, a login); 20 Vectro could not run (no vectro.library, no TCP/IP stack).
+Return codes: 0 all went well; 10 something failed (a file of a batch, a command, a login); 20 Vecto could not run (no vecto.library, no TCP/IP stack).
 
-Without a URL or CMD, Vectro starts an interactive @{" session " link Session}.
+Without a URL or CMD, Vecto starts an interactive @{" session " link Session}.
 
 @endnode
 
@@ -101,34 +101,34 @@ Without a URL or CMD, Vectro starts an interactive @{" session " link Session}.
 
 @{b}Examples@{ub}
 
-  Vectro ftp://main.aminet.net/comm/tcp/
+  Vecto ftp://main.aminet.net/comm/tcp/
       list a directory
 
-  Vectro ftp://main.aminet.net/comm/tcp/vectro.lha TO=RAM:
+  Vecto ftp://main.aminet.net/comm/tcp/vecto.lha TO=RAM:
       fetch a file into RAM:
 
-  Vectro ftp://host/pub/#?.lha
+  Vecto ftp://host/pub/#?.lha
       fetch all the .lha files (* works as well as #?)
 
-  Vectro ftp://host/pub/ a.lha b.readme TO=Work:New
+  Vecto ftp://host/pub/ a.lha b.readme TO=Work:New
       fetch two files from a directory
 
-  Vectro ftp://host/pub/project/ ALL TO=Work:
+  Vecto ftp://host/pub/project/ ALL TO=Work:
       fetch a directory and all in it (Work:project)
 
-  Vectro ftp://me@host/incoming/ PUT Work:new/#?.lha
+  Vecto ftp://me@host/incoming/ PUT Work:new/#?.lha
       send files (the password is asked for)
 
-  Vectro ftp://host/www/ PUT ALL Work:site
+  Vecto ftp://host/www/ PUT ALL Work:site
       send a drawer and all in it
 
-  Vectro ftp://host/big.iso RESUME
+  Vecto ftp://host/big.iso RESUME
       go on with a file fetched in part
 
-  Vectro ftp://host/ CMD="cd pub; mkdir new; cd new; put Work:x.lha"
+  Vecto ftp://host/ CMD="cd pub; mkdir new; cd new; put Work:x.lha"
       session commands, then quit; the first failure stops them
 
-  Vectro <S:upload.ftp
+  Vecto <S:upload.ftp
       the session commands in a file
 
 @endnode
@@ -137,11 +137,11 @@ Without a URL or CMD, Vectro starts an interactive @{" session " link Session}.
 
 @{b}The session@{ub}
 
-Started without a URL, Vectro reads commands: typed after its prompt, or from a file (Vectro <file) or CMD=. Commands that do not come from the keyboard stop at the first failure, with return code 10: "cd x; delete y" never deletes in the wrong directory.
+Started without a URL, Vecto reads commands: typed after its prompt, or from a file (Vecto <file) or CMD=. Commands that do not come from the keyboard stop at the first failure, with return code 10: "cd x; delete y" never deletes in the wrong directory.
 
   open HOST [PORT], open URL   connect; anonymous unless the URL has a user
   user NAME [PASSWORD]         log in as NAME (the password is asked for)
-  close, quit (bye, exit)      disconnect; leave Vectro
+  close, quit (bye, exit)      disconnect; leave Vecto
 
   ls [PATH], dir               list a directory (long)
   nls [PATH]                   the names only
@@ -180,7 +180,7 @@ Names with blanks go in quotes: get "read me.txt". Batches (mget, mput, mirror, 
 
 @{b}The window@{ub}
 
-Start Vectro from its icon, or with GUI from the Shell. The window opens on the Workbench screen (or the PUBSCREEN tool type's) in its font, and can have any size.
+Start Vecto from its icon, or with GUI from the Shell. The window opens on the Workbench screen (or the PUBSCREEN tool type's) in its font, and can have any size.
 
 At the top is the address: type one and press Return, or click Connect. Below it, the remote directory and the local drawer: type a path into either and press Return to go there.
 
@@ -231,11 +231,11 @@ Tool types of the icon:
   DRAWER=Work:Download  the local drawer
   PUBSCREEN=name        the public screen to open on
 
-Variables (Vectro keeps them):
+Variables (Vecto keeps them):
 
-  Vectro/Drawer   the local drawer at the end
-  Vectro/Site     the address typed last (shown, not connected)
-  Vectro/Sites    the Sites menu: an address a line. Edit ENVARC:Vectro/Sites with any editor to change or remove sites.
+  Vecto/Drawer   the local drawer at the end
+  Vecto/Site     the address typed last (shown, not connected)
+  Vecto/Sites    the Sites menu: an address a line. Edit ENVARC:Vecto/Sites with any editor to change or remove sites.
 
 @endnode
 
@@ -257,7 +257,7 @@ The path is relative to the directory the login starts in, as RFC 1738 says. A s
 
 @{b}Servers@{ub}
 
-Vectro asks a server what it can do (FEAT) and uses the best it offers:
+Vecto asks a server what it can do (FEAT) and uses the best it offers:
 
   - listings from MLSD (exact), else LIST in the Unix style (with or without a group, dates with or without a year, ISO dates, links) or the DOS/IIS style;
   - SIZE for the progress, MDTM for the files' dates, REST for resuming;
@@ -267,11 +267,11 @@ Active mode (PORT) is there for servers that need it; behind a NAT router it doe
 
 @endnode
 
-@node Library "vectro.library"
+@node Library "vecto.library"
 
-@{b}vectro.library@{ub}
+@{b}vecto.library@{ub}
 
-The FTP engine, for any program. Libs/vectro.i (in the archive's Libs drawer, and in the source) documents its functions and structures:
+The FTP engine, for any program. Libs/vecto.i (in the archive's Libs drawer, and in the source) documents its functions and structures:
 
   VxNewSession, VxFreeSession, VxConnect, VxLogin, VxQuit
   VxCommand (any command, its reply), VxPwd, VxSize, VxTime
@@ -289,9 +289,9 @@ A program can let the library wait (WaitSelect with its signals and a hook for t
 
 Copyright (C) 2026 Johan Smolinski
 
-Vectro is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3, as published by the Free Software Foundation.
+Vecto is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3, as published by the Free Software Foundation.
 
-Vectro is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the file LICENSE) for more details.
+Vecto is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the file LICENSE) for more details.
 
 @endnode
 
@@ -299,6 +299,6 @@ Vectro is distributed in the hope that it will be useful, but WITHOUT ANY WARRAN
 
 @{b}Author@{ub}
 
-Vectro is written by Johan Smolinski. It is part of the Amiget family of Amiga software, with the web browser Velox.
+Vecto is written by Johan Smolinski. It is part of the Amiget family of Amiga software, with the web browser Velox.
 
 @endnode

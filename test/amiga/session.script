@@ -1,36 +1,36 @@
 ; session: commands (CMD=, a script on the input), resuming, stopping
-Echo >VECTRO:r/session.txt "session"
-VECTRO:Vectro ftp://test:secret@127.0.0.1:2121/ CMD="cd pub; size big.bin; mkdir newdir; cd newdir; put VECTRO:t/cmds up.txt; rename up.txt up2.txt; ls; delete up2.txt; cdup; rmdir newdir; rmdir newdir; pwd" >VECTRO:r/s-cmd.out
-Echo >>VECTRO:r/session.txt "cmd rc=$RC"
-VECTRO:Vectro <VECTRO:t/cmds >VECTRO:r/s-script.out
-Echo >>VECTRO:r/session.txt "script rc=$RC"
-VECTRO:Vectro <VECTRO:t/cmds2 >VECTRO:r/s-script2.out
-Echo >>VECTRO:r/session.txt "script2 rc=$RC"
-MakeDir VECTRO:r/files
-VECTRO:Vectro ftp://127.0.0.1:2121/pub/aminet game.lha tool.lha TO=VECTRO:r/files >VECTRO:r/s-files.out
-Echo >>VECTRO:r/session.txt "files rc=$RC"
-VECTRO:Vectro ftp://127.0.0.1:2121/pub/empty/ PUT ALL VECTRO:t/updir >VECTRO:r/s-putall.out
-Echo >>VECTRO:r/session.txt "putall rc=$RC"
-VECTRO:Vectro "ftp://127.0.0.1:2121/pub/readme.txt;type=a" TO=VECTRO:r/typea.txt >VECTRO:r/s-typea.out
-Echo >>VECTRO:r/session.txt "typea rc=$RC"
-VECTRO:Vectro CMD="lls VECTRO:r/files; !Echo shell-command-ran" >VECTRO:r/s-local.out
-Echo >>VECTRO:r/session.txt "local rc=$RC"
-List VECTRO:r/files/game.lha LFORMAT="%d %t" >VECTRO:r/s-date.out
-VECTRO:Vectro ftp://127.0.0.1:2121/pub/big.bin TO=VECTRO:t/partial.bin RESUME >VECTRO:r/s-resume.out
-Echo >>VECTRO:r/session.txt "resume rc=$RC"
-VECTRO:Vectro ftp://127.0.0.1:2121/incoming/ PUT VECTRO:t/upbig.bin RESUME >VECTRO:r/s-upresume.out
-Echo >>VECTRO:r/session.txt "upresume rc=$RC"
-Run >NIL: VECTRO:Vectro ftp://127.0.0.1:2123/slow.bin TO=VECTRO:r/slow.bin >VECTRO:r/s-slow.out
+Echo >VECTO:r/session.txt "session"
+VECTO:Vecto ftp://test:secret@127.0.0.1:2121/ CMD="cd pub; size big.bin; mkdir newdir; cd newdir; put VECTO:t/cmds up.txt; rename up.txt up2.txt; ls; delete up2.txt; cdup; rmdir newdir; rmdir newdir; pwd" >VECTO:r/s-cmd.out
+Echo >>VECTO:r/session.txt "cmd rc=$RC"
+VECTO:Vecto <VECTO:t/cmds >VECTO:r/s-script.out
+Echo >>VECTO:r/session.txt "script rc=$RC"
+VECTO:Vecto <VECTO:t/cmds2 >VECTO:r/s-script2.out
+Echo >>VECTO:r/session.txt "script2 rc=$RC"
+MakeDir VECTO:r/files
+VECTO:Vecto ftp://127.0.0.1:2121/pub/aminet game.lha tool.lha TO=VECTO:r/files >VECTO:r/s-files.out
+Echo >>VECTO:r/session.txt "files rc=$RC"
+VECTO:Vecto ftp://127.0.0.1:2121/pub/empty/ PUT ALL VECTO:t/updir >VECTO:r/s-putall.out
+Echo >>VECTO:r/session.txt "putall rc=$RC"
+VECTO:Vecto "ftp://127.0.0.1:2121/pub/readme.txt;type=a" TO=VECTO:r/typea.txt >VECTO:r/s-typea.out
+Echo >>VECTO:r/session.txt "typea rc=$RC"
+VECTO:Vecto CMD="lls VECTO:r/files; !Echo shell-command-ran" >VECTO:r/s-local.out
+Echo >>VECTO:r/session.txt "local rc=$RC"
+List VECTO:r/files/game.lha LFORMAT="%d %t" >VECTO:r/s-date.out
+VECTO:Vecto ftp://127.0.0.1:2121/pub/big.bin TO=VECTO:t/partial.bin RESUME >VECTO:r/s-resume.out
+Echo >>VECTO:r/session.txt "resume rc=$RC"
+VECTO:Vecto ftp://127.0.0.1:2121/incoming/ PUT VECTO:t/upbig.bin RESUME >VECTO:r/s-upresume.out
+Echo >>VECTO:r/session.txt "upresume rc=$RC"
+Run >NIL: VECTO:Vecto ftp://127.0.0.1:2123/slow.bin TO=VECTO:r/slow.bin >VECTO:r/s-slow.out
 Wait 4
-Status >ENV:vxcli COMMAND=VECTRO:Vectro
+Status >ENV:vxcli COMMAND=VECTO:Vecto
 Break `Type ENV:vxcli`
 Wait 3
-Echo >>VECTRO:r/session.txt "slow stopped"
+Echo >>VECTO:r/session.txt "slow stopped"
 Avail >NIL: FLUSH
-Echo >>VECTRO:r/session.txt "mem_before " NOLINE
-Avail >>VECTRO:r/session.txt TOTAL
-VECTRO:Vectro <VECTRO:t/cmds >NIL:
+Echo >>VECTO:r/session.txt "mem_before " NOLINE
+Avail >>VECTO:r/session.txt TOTAL
+VECTO:Vecto <VECTO:t/cmds >NIL:
 Avail >NIL: FLUSH
-Echo >>VECTRO:r/session.txt "mem_after " NOLINE
-Avail >>VECTRO:r/session.txt TOTAL
-Echo >>VECTRO:r/session.txt "done"
+Echo >>VECTO:r/session.txt "mem_after " NOLINE
+Avail >>VECTO:r/session.txt TOTAL
+Echo >>VECTO:r/session.txt "done"

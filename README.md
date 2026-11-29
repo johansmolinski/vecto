@@ -1,16 +1,16 @@
-# Vectro
+# Vecto
 
 An FTP client for classic AmigaOS, written entirely in 68k assembly: a
 Shell command for scripts and quick jobs, an interactive session like
 the classic `ftp`, and a Workbench program with the server's files and
 a local drawer side by side. The FTP engine is a shared library,
-`vectro.library`, which the web browser [Velox](../velox) uses for its
+`vecto.library`, which the web browser [Velox](../velox) uses for its
 `ftp://` pages too.
 
 | File             | Size     |
 |------------------|----------|
-| `Vectro`         | ~20 KB   |
-| `vectro.library` | ~8 KB    |
+| `Vecto`         | ~20 KB   |
+| `vecto.library` | ~8 KB    |
 
 ## What you need
 
@@ -20,37 +20,37 @@ a local drawer side by side. The FTP engine is a shared library,
 
 ## Installing
 
-Copy the `Vectro` drawer anywhere. Vectro finds `vectro.library` in its
+Copy the `Vecto` drawer anywhere. Vecto finds `vecto.library` in its
 `Libs` drawer; copy it to `LIBS:` so that Velox finds it too.
 
 ## The Shell command
 
 ```
-Vectro [URL] [FILES...] [TO=drawer|file] [PUT] [LS] [ALL] [RESUME]
-       [ASCII] [ACTIVE] [QUIET] [VERBOSE] [USER=name] [PASSWORD=pw]
-       [CMD="command; command"] [GUI] [LOG=file]
+Vecto [URL] [FILES...] [TO=drawer|file] [PUT] [LS] [ALL] [RESUME]
+      [ASCII] [ACTIVE] [QUIET] [VERBOSE] [USER=name] [PASSWORD=pw]
+      [CMD="command; command"] [GUI] [LOG=file]
 ```
 
 An address is `ftp://user:password@host:port/path`. Without a user the
-login is anonymous; with a user and no password, Vectro asks for it
+login is anonymous; with a user and no password, Vecto asks for it
 (not shown as it is typed). `ftp://` may be left out. Paths are relative
 to the login directory; a second `/` (or `%2F`) makes one absolute.
 
 | Command line                                          | Does                                   |
 |-------------------------------------------------------|----------------------------------------|
-| `Vectro ftp://main.aminet.net/comm/tcp/`         | lists the directory                    |
-| `Vectro ftp://host/pub/file.lha`                      | fetches the file into the current drawer |
-| `Vectro ftp://host/pub/file.lha TO=RAM:`              | ... into RAM: (or to the name given)   |
-| `Vectro ftp://host/pub/#?.lha` or `.../*.lha`         | fetches the matching files             |
-| `Vectro ftp://host/pub/ a.lha b.readme`               | fetches those files from the directory |
-| `Vectro ftp://host/pub/dir/ ALL TO=Work:`             | fetches the directory and all in it    |
-| `Vectro ftp://host/incoming/ PUT Work:new/#?.lha`     | sends the matching files               |
-| `Vectro ftp://host/incoming/ PUT ALL Work:project`    | sends a drawer and all in it           |
-| `Vectro ftp://host/big.lha RESUME`                    | goes on with a file fetched in part    |
-| `Vectro ftp://host/ CMD="cd pub; get x.lha; ls"`      | runs session commands, then quits      |
-| `Vectro`                                              | an interactive session                 |
-| `Vectro <script`                                      | the commands in a file                 |
-| `Vectro GUI ftp://host/`                              | the window                             |
+| `Vecto ftp://main.aminet.net/comm/tcp/`         | lists the directory                    |
+| `Vecto ftp://host/pub/file.lha`                      | fetches the file into the current drawer |
+| `Vecto ftp://host/pub/file.lha TO=RAM:`              | ... into RAM: (or to the name given)   |
+| `Vecto ftp://host/pub/#?.lha` or `.../*.lha`         | fetches the matching files             |
+| `Vecto ftp://host/pub/ a.lha b.readme`               | fetches those files from the directory |
+| `Vecto ftp://host/pub/dir/ ALL TO=Work:`             | fetches the directory and all in it    |
+| `Vecto ftp://host/incoming/ PUT Work:new/#?.lha`     | sends the matching files               |
+| `Vecto ftp://host/incoming/ PUT ALL Work:project`    | sends a drawer and all in it           |
+| `Vecto ftp://host/big.lha RESUME`                    | goes on with a file fetched in part    |
+| `Vecto ftp://host/ CMD="cd pub; get x.lha; ls"`      | runs session commands, then quits      |
+| `Vecto`                                              | an interactive session                 |
+| `Vecto <script`                                      | the commands in a file                 |
+| `Vecto GUI ftp://host/`                              | the window                             |
 
 On a console, a transfer shows a progress line (`big.lha  45%  1.2 MB
 of 2.7 MB  34.1 KB/s`) and ends with its size and speed; `QUIET` shows
@@ -58,27 +58,27 @@ nothing but errors. Files keep their date on the server. Ctrl-C stops
 the transfer under way (and the rest of a batch).
 
 The return code is 0 when all went well, 10 when something failed (a
-file of a batch, a command), 20 when Vectro could not run (no
-`vectro.library`, no TCP/IP stack). Commands from `CMD=` or from a file
+file of a batch, a command), 20 when Vecto could not run (no
+`vecto.library`, no TCP/IP stack). Commands from `CMD=` or from a file
 stop at the first failure, so `cd x; delete y` never deletes in the
 wrong directory.
 
 ### The interactive session
 
 ```
-1.Work:> Vectro
-Vectro 1.0 - type help for the commands
-Vectro> open main.aminet.net
-Vectro> cd comm/tcp
-Vectro> mget vectro#?
-Vectro> quit
+1.Work:> Vecto
+Vecto 1.0 - type help for the commands
+Vecto> open main.aminet.net
+Vecto> cd comm/tcp
+Vecto> mget vecto#?
+Vecto> quit
 ```
 
 | Command                          | Does                                      |
 |----------------------------------|-------------------------------------------|
 | `open HOST [PORT]`, `open URL`   | connect (anonymous unless the URL has a user) |
 | `user NAME [PASSWORD]`           | log in as NAME                            |
-| `close`, `quit` (`bye`, `exit`)  | disconnect; leave Vectro                  |
+| `close`, `quit` (`bye`, `exit`)  | disconnect; leave Vecto                  |
 | `ls [PATH]`, `dir`, `nls`        | list (long, names only)                   |
 | `cd DIR`, `cdup`, `pwd`          | the remote directory                      |
 | `lcd [DRAWER]`, `lls [DRAWER]`   | the local drawer                          |
@@ -100,12 +100,12 @@ Names with blanks go in quotes: `get "read me.txt"`.
 
 ## The Workbench program
 
-Double-click the icon, or `Vectro GUI` from the Shell. The window shows
+Double-click the icon, or `Vecto GUI` from the Shell. The window shows
 the server's files on the left and a local drawer on the right; it can
 have any size and uses the screen's font.
 
 - Type an address and press Return (or Connect). The Sites menu keeps
-  addresses (Add this site); they live in `ENVARC:Vectro/Sites`, one a
+  addresses (Add this site); they live in `ENVARC:Vecto/Sites`, one a
   line, so any editor can change them.
 - Double-click a directory to enter it, a file to transfer it to the
   other side. Get and Put do the same for the entry selected, and take
@@ -121,9 +121,9 @@ have any size and uses the screen's font.
 
 Tool types: `URL=` (connect at once), `DRAWER=` (the local drawer),
 `PUBSCREEN=`. The drawer and the last address are kept in
-`ENVARC:Vectro/Drawer` and `ENVARC:Vectro/Site`.
+`ENVARC:Vecto/Drawer` and `ENVARC:Vecto/Site`.
 
-## vectro.library
+## vecto.library
 
 The FTP engine, for any program (Velox's `ftp://` pages use it):
 connections and logins, commands and their replies, data connections
@@ -131,16 +131,16 @@ connections and logins, commands and their replies, data connections
 or files with resuming and ASCII line ends, directory listings parsed
 from MLSD or LIST (Unix, DOS/IIS, ISO dates), `ftp://` addresses. Its
 waits can go through the program's own (Velox's loader yields there),
-or watch the program's signals (Vectro's window). `include/vectro.i`
+or watch the program's signals (Vecto's window). `include/vecto.i`
 documents it; programs copy that file.
 
 ## Building
 
-Vectro uses Velox's toolchain (vasm, vlink, the NDK 3.1, amitools): set
+Vecto uses Velox's toolchain (vasm, vlink, the NDK 3.1, amitools): set
 `VELOX` to a Velox checkout (default `../velox`) where
 `tools/bootstrap.sh` has run.
 
-- `make`: `build/Vectro` and `build/vectro.library`
+- `make`: `build/Vecto` and `build/vecto.library`
 - `make test`: the parsers' tests under vamos
 - `test/emu.sh --auto`: the emulator tests (FS-UAE, Workbench 3.1,
   three test FTP servers on the host)
@@ -148,7 +148,7 @@ Vectro uses Velox's toolchain (vasm, vlink, the NDK 3.1, amitools): set
 
 ## License
 
-Copyright © 2026 Johan Smolinski. Vectro is free software: you can
+Copyright © 2026 Johan Smolinski. Vecto is free software: you can
 redistribute it and/or modify it under the terms of the GNU General
 Public License version 3, as published by the Free Software Foundation.
 It comes with no warranty.

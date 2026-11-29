@@ -25,7 +25,7 @@ try:
     step("first run quit")
     log = os.path.join(r, "wb.log")
     lines = wait_log(log, "rpath /pub/aminet")
-    if "lpath VECTRO:r/wbdrawer" not in lines:
+    if "lpath VECTO:r/wbdrawer" not in lines:
         raise AssertionError("DRAWER tool type not used: %r" % lines)
     step("tool types used")
     a.key("Down", 2)                 # util/, game.lha

@@ -1,5 +1,5 @@
 ;
-; prog.i - common include for every module of Vectro (the program)
+; prog.i - common include for every module of Vecto (the program)
 ;
 ; Register conventions (as in Velox, see CLAUDE.md):
 ;   a4        = the global block G, never changed
@@ -8,8 +8,8 @@
 ;   Results in d0, the CCR set from d0 unless the header says otherwise.
 ;
 
-	IFND	VECTRO_PROG_I
-VECTRO_PROG_I	SET	1
+	IFND	VECTO_PROG_I
+VECTO_PROG_I	SET	1
 
 	include	"exec/types.i"
 	include	"exec/memory.i"
@@ -31,7 +31,7 @@ VECTRO_PROG_I	SET	1
 	include	"lvo/graphics_lib.i"
 	include	"lvo/gadtools_lib.i"
 	include	"lvo/asl_lib.i"
-	include	"vectro.i"
+	include	"vecto.i"
 
 VERSION_STR	MACRO
 	dc.b	"1.0"
@@ -245,4 +245,4 @@ ASLC	MACRO
 	jsr	_LVO\1(a6)
 	ENDM
 
-	ENDC	; VECTRO_PROG_I
+	ENDC	; VECTO_PROG_I

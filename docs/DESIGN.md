@@ -1,4 +1,4 @@
-# Vectro design
+# Vecto design
 
 ## Targets and fixed decisions
 
@@ -14,13 +14,13 @@
 ## Why a library
 
 The FTP engine (connections, replies, data connections, transfers,
-listings, addresses) is `vectro.library`:
+listings, addresses) is `vecto.library`:
 
 - Velox gets `ftp://` with 3 KB of its own code (pages made from the
   listings, its waits, its error texts), and works without the library
   (the page then says where to get it).
-- Vectro's Shell command and GUI are one program on top of it.
-- Other programs can use it: the interface is `include/vectro.i`.
+- Vecto's Shell command and GUI are one program on top of it.
+- Other programs can use it: the interface is `include/vecto.i`.
 
 The program and the library share nothing at run time but the
 interface. Both use Velox's conventions (a4 = the global block), so
@@ -36,7 +36,7 @@ non-blocking; every wait goes through `WaitSock`:
   a loader yields to the event loop until the socket is ready, so the
   window is served and other tabs load);
 - else WaitSelect with the timeout, Ctrl-C and `vxs_SigMask`. Signals of
-  the mask go to `vxs_SigHook` (Vectro's GUI reads its window there:
+  the mask go to `vxs_SigHook` (Vecto's GUI reads its window there:
   Stop, Esc, refresh, a new size), which says whether to stop.
 
 A stopped transfer closes the data connection, sends ABOR and reads
@@ -56,7 +56,7 @@ the program's hook (VxRetr, VxStor), a DOS file (VxGetFile, VxPutFile:
 ASCII line ends converted, the remote date set with MDTM, resuming
 from the local or remote size), or the listing's line splitter.
 `vxs_ProgressHook` is called per block; the program decides how often
-it shows it (Vectro: twice a second).
+it shows it (Vecto: twice a second).
 
 ## Listings
 
@@ -72,7 +72,7 @@ MLSD when FEAT says so, else LIST, parsed by `VxParseLine`:
 Dates are seconds since 1.1.1978 (the Amiga's epoch). `test/unit`
 covers the formats.
 
-## Vectro
+## Vecto
 
 - The Shell command parses its arguments with ReadArgs. One job a
   command line, or a session (interactive with a prompt, or from a

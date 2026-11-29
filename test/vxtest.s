@@ -1,5 +1,5 @@
 ;
-; vxtest.s - headless tests of vectro.library's parsers (runs under
+; vxtest.s - headless tests of vecto.library's parsers (runs under
 ; vamos).  Reads a script; each line is "command argument" and the
 ; result is printed after the echoed line.  Empty lines and lines
 ; starting with '#' are echoed unchanged.

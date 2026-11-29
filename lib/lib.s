@@ -1,5 +1,5 @@
 ;
-; lib.s - vectro.library: the resident tag, opening and closing, the
+; lib.s - vecto.library: the resident tag, opening and closing, the
 ;         function table and the entry points (they set a4 = the
 ;         session and keep the caller's registers)
 ;
@@ -28,13 +28,13 @@ RomTag:	dc.w	RTC_MATCHWORD
 	dc.l	IdString
 	dc.l	InitTable
 
-LibName:	VECTRONAME
-IdString:	dc.b	"vectro.library "
+LibName:	VECTONAME
+IdString:	dc.b	"vecto.library "
 	VERSION_STR
 	dc.b	" ("
 	VERSION_DATE
 	dc.b	")",13,10,0
-	dc.b	"$VER: vectro.library "
+	dc.b	"$VER: vecto.library "
 	VERSION_STR
 	dc.b	" ("
 	VERSION_DATE

@@ -1,8 +1,8 @@
 ; gui: the window, driven with keys (test/amiga/gui.host)
-Echo >VECTRO:r/gui.txt "gui"
-MakeDir VECTRO:r/gui
-SetEnv Vectro/Drawer VECTRO:r/gui
-Echo >VECTRO:r/gui.start ""
-VECTRO:Vectro GUI ftp://127.0.0.1:2121/pub/ LOG=VECTRO:r/gui.log
-Echo >>VECTRO:r/gui.txt "exit rc=$RC"
-Echo >>VECTRO:r/gui.txt "done"
+Echo >VECTO:r/gui.txt "gui"
+MakeDir VECTO:r/gui
+SetEnv Vecto/Drawer VECTO:r/gui
+Echo >VECTO:r/gui.start ""
+VECTO:Vecto GUI ftp://127.0.0.1:2121/pub/ LOG=VECTO:r/gui.log
+Echo >>VECTO:r/gui.txt "exit rc=$RC"
+Echo >>VECTO:r/gui.txt "done"

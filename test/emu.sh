@@ -1,6 +1,6 @@
 #!/bin/sh
-# Run Vectro in FS-UAE (A1200, Kickstart 3.1, Workbench 3.1), with
-# build/ mounted as VECTRO: and FS-UAE's bsdsocket.library emulation
+# Run Vecto in FS-UAE (A1200, Kickstart 3.1, Workbench 3.1), with
+# build/ mounted as VECTO: and FS-UAE's bsdsocket.library emulation
 # using the host network.  The Workbench is Velox's (VELOX, default
 # ../velox: its test/emu.sh unpacks it), copied once.
 #
@@ -14,7 +14,7 @@
 #   2121  a modern server (FEAT, MLSD, SIZE, MDTM, REST, EPSV)
 #   2122  an old one: DOS-style LIST, no FEAT, PASV refused
 #   2123  a slow one (20 KB/s), for progress and stopping
-# MODEL=A600 runs the tests on a 68000 (Vectro is 68000 code), with the
+# MODEL=A600 runs the tests on a 68000 (Vecto is 68000 code), with the
 # A600's Kickstart 3.1 (AMIGA_DIR/a600.rom).
 set -eu
 
@@ -47,7 +47,7 @@ if [ ! -d "$SYS" ]; then
 	fi
 	cp -r "$VELOX/tools/amiga/Workbench3.1" "$SYS"
 	for f in "$SYS"/S/Startup-[Ss]equence; do
-		sed -i 's/VELOX:autotest/VECTRO:autotest/g' "$f"
+		sed -i 's/VELOX:autotest/VECTO:autotest/g' "$f"
 	done
 fi
 
@@ -68,14 +68,14 @@ if [ $AUTO = 1 ]; then
 		for t in $TESTS; do
 			cp "$ROOT/test/amiga/$t.script" "$B/t/$t"
 			[ -x "$ROOT/test/amiga/$t.prep" ] && "$ROOT/test/amiga/$t.prep" "$B/t"
-			echo "Execute VECTRO:t/$t"
+			echo "Execute VECTO:t/$t"
 		done
-		echo 'Echo >VECTRO:alldone ""'
+		echo 'Echo >VECTO:alldone ""'
 	} >"$B/autotest"
 fi
 
 mkdir -p "$B/fs-uae"
-cat >"$B/vectro.fs-uae" <<EOT
+cat >"$B/vecto.fs-uae" <<EOT
 [fs-uae]
 base_dir = $B/fs-uae
 amiga_model = $MODEL
@@ -84,7 +84,7 @@ fast_memory = 8192
 hard_drive_0 = $SYS
 hard_drive_0_label = Workbench3.1
 hard_drive_1 = $B
-hard_drive_1_label = VECTRO
+hard_drive_1_label = VECTO
 bsdsocket_library = 1
 joystick_port_0 = mouse
 joystick_port_1 = none
@@ -110,7 +110,7 @@ if [ $AUTO = 1 ]; then
 	export DISPLAY=:92
 	sleep 1
 fi
-fs-uae "$B/vectro.fs-uae" >"$B/fs-uae.log" 2>&1 &
+fs-uae "$B/vecto.fs-uae" >"$B/fs-uae.log" 2>&1 &
 EMU=$!
 trap 'kill $EMU $SRV $XVFB 2>/dev/null || true' EXIT INT TERM
 

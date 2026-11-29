@@ -40,7 +40,7 @@ if "is the current directory" in c:
     fail.append("cmd: went on after the failure")
 rc("script", 10)            # cd /nonexistent stops it
 s = out("script")
-for want in ('\n/pub\n', "230 Logged in", "readme.txt", "Local drawer: VECTRO:r"):
+for want in ('\n/pub\n', "230 Logged in", "readme.txt", "Local drawer: VECTO:r"):
     if want not in s:
         fail.append(f"script: no {want!r}")
 if "never.txt" in s:
@@ -90,7 +90,7 @@ if "ABOR" not in log3:
     fail.append("slow: no ABOR")
 mem = {k: v for k, v in (l.split() for l in res.splitlines() if l.startswith("mem_"))}
 print(f"memory: before={mem.get('mem_before')} after={mem.get('mem_after')}")
-# (more free after: the stopped background Vectro was still leaving)
+# (more free after: the stopped background Vecto was still leaving)
 if int(mem.get("mem_after", 0)) < int(mem.get("mem_before", 1)):
     fail.append("memory not fully returned")
 for f in fail:

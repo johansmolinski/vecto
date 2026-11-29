@@ -116,7 +116,7 @@ SesLogin:
 	rts
 
 SAnon:		dc.b	"anonymous",0
-SAnonPw:	dc.b	"vectro@",0
+SAnonPw:	dc.b	"vecto@",0
 SEmpty:		dc.b	0
 CUser:		dc.b	"USER",0
 CPass:		dc.b	"PASS",0

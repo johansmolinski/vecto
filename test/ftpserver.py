@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A small FTP server for Vectro's tests (RFC 959 and the usual
+"""A small FTP server for Vecto's tests (RFC 959 and the usual
 extensions: FEAT, SIZE, MDTM, REST, MLSD, EPSV).
 
     ftpserver.py PORT ROOT [options]
@@ -131,7 +131,7 @@ class Session(threading.Thread):
         return ("".join(l + "\r\n" for l in out)).encode("latin-1")
 
     def run(self):
-        self.reply("220 Vectro test server ready")
+        self.reply("220 Vecto test server ready")
         try:
             while True:
                 line = self.f.readline()
@@ -192,7 +192,7 @@ class Session(threading.Thread):
             self.pasv.bind(("127.0.0.1", 0))
             self.pasv.listen(1)
             p = self.pasv.getsockname()[1]
-            # an address that is wrong on purpose: Vectro uses the control
+            # an address that is wrong on purpose: Vecto uses the control
             # connection's (as behind a NAT router)
             self.reply("227 Entering Passive Mode (10,9,8,7,%d,%d)" % (p >> 8, p & 255))
         elif cmd == "EPSV":

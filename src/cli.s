@@ -1,5 +1,5 @@
 ;
-; cli.s - Vectro as a Shell command: one command line does a job
+; cli.s - Vecto as a Shell command: one command line does a job
 ;         (fetch, send, list, mirror), or an interactive session with
 ;         the commands of a classic ftp client
 ;
@@ -7,7 +7,7 @@
 	include	"prog.i"
 
 	xdef	CliMain,OpenUrl,RunLine
-	xref	OpenVectroLib,PutStr,PutChar,PutNum,PutNL,FlushOut,PutSize
+	xref	OpenVectoLib,PutStr,PutChar,PutNum,PutNL,FlushOut,PutSize
 	xref	PutError,FmtSize,StrCopy,PutPad,StrICmp
 	xref	GetFile,PutFile,GetTree,PutTree,GetPattern,PutPattern
 	xref	BaseName,RemoteJoin,LocalJoin,IsPattern,XferStart,Rate,Percent
@@ -47,7 +47,7 @@ CliMain:
 	move.l	d0,d1
 	DOS	CurrentDir
 	moveq	#RC_FAIL,d2
-	jsr	OpenVectroLib
+	jsr	OpenVectoLib
 	bne.s	.lib
 	lea	MsgNoLib(pc),a0
 	jsr	PutStr
@@ -105,9 +105,9 @@ CliMain:
 	movem.l	(sp)+,d2-d3/a2
 	rts
 
-MsgNoLib:	dc.b	"Vectro: vectro.library 1 is needed (copy it from "
-		dc.b	"Vectro/Libs to LIBS:)",10,0
-MsgNoTcp:	dc.b	"Vectro: no TCP/IP stack (bsdsocket.library)",10,0
+MsgNoLib:	dc.b	"Vecto: vecto.library 1 is needed (copy it from "
+		dc.b	"Vecto/Libs to LIBS:)",10,0
+MsgNoTcp:	dc.b	"Vecto: no TCP/IP stack (bsdsocket.library)",10,0
 	even
 
 ; CFail - an operation failed: the return code
@@ -390,8 +390,8 @@ OneShot:
 .x:	movem.l	(sp)+,d2-d3/a2-a3
 	rts
 
-MsgBadUrl:	dc.b	"Vectro: invalid FTP address",10,0
-MsgNoFiles:	dc.b	"Vectro: PUT needs the files to send",10,0
+MsgBadUrl:	dc.b	"Vecto: invalid FTP address",10,0
+MsgNoFiles:	dc.b	"Vecto: PUT needs the files to send",10,0
 	even
 
 ; CopyUser - a0 to a1, VXU_USER bytes at most
@@ -497,10 +497,10 @@ IsDrawer:
 	and.l	#1,d0
 	rts
 
-; NoMatch - "Vectro: <a0>: no match"
+; NoMatch - "Vecto: <a0>: no match"
 NoMatch:
 	move.l	a0,-(sp)
-	lea	SVectro(pc),a0
+	lea	SVecto(pc),a0
 	jsr	PutStr
 	move.l	(sp)+,a0
 	jsr	PutStr
@@ -509,7 +509,7 @@ NoMatch:
 	bra	CFail
 
 MsgNoMatch:	dc.b	": no match",10,0
-SVectro:	dc.b	"Vectro: ",0
+SVecto:	dc.b	"Vecto: ",0
 	even
 
 ; Summary - after a batch of more than one file: how many, how much
@@ -723,7 +723,7 @@ Simp:	movem.l	d2/a2,-(sp)
 	bne.s	.f
 	tst.l	g_Echo(a4)
 	bne.s	.f
-	lea	SVectro(pc),a0
+	lea	SVecto(pc),a0
 	jsr	PutStr
 	move.l	g_Sess(a4),a0
 	lea	vxs_Reply(a0),a0
@@ -813,10 +813,10 @@ Interactive:
 .x:	movem.l	(sp)+,d2-d3
 	rts
 
-MsgHello:	dc.b	"Vectro "
+MsgHello:	dc.b	"Vecto "
 		VERSION_STR
 		dc.b	" - type help for the commands",10,0
-SPrompt:	dc.b	"Vectro> ",0
+SPrompt:	dc.b	"Vecto> ",0
 	even
 
 ;--------------------------------------------------------------------
@@ -1593,7 +1593,7 @@ CmdHelp:
 MsgHelp:
 	dc.b	"open HOST|URL [PORT]   connect (anonymous unless the URL has a user)",10
 	dc.b	"user NAME [PASSWORD]   log in as NAME",10
-	dc.b	"close, quit            disconnect; leave Vectro",10
+	dc.b	"close, quit            disconnect; leave Vecto",10
 	dc.b	"ls [PATH], nls [PATH]  list a directory (long, names only)",10
 	dc.b	"cd DIR, cdup, pwd      change, go up, show the remote directory",10
 	dc.b	"lcd [DRAWER], lls      change, list the local drawer",10

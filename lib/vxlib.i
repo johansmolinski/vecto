@@ -1,5 +1,5 @@
 ;
-; vxlib.i - common include for the modules of vectro.library
+; vxlib.i - common include for the modules of vecto.library
 ;
 ; Register conventions (as in Velox, see CLAUDE.md):
 ;   a4        = the session (VxSession), never changed inside a call
@@ -21,7 +21,7 @@ VXLIB_I	SET	1
 	include	"lvo/exec_lib.i"
 	include	"lvo/dos_lib.i"
 	include	"lvo_bsdsocket.i"
-	include	"vectro.i"
+	include	"vecto.i"
 
 VX_VERSION	equ	1
 VX_REVISION	equ	0

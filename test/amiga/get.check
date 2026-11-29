@@ -76,7 +76,7 @@ same("ascii.txt", "pub/readme.txt")
 rc("active", 0)
 same("active.txt", "pub/readme.txt")
 rc("put", 0)
-if open(os.path.join(root, "incoming", "up1.txt"), "rb").read() != b"uploaded by Vectro\n":
+if open(os.path.join(root, "incoming", "up1.txt"), "rb").read() != b"uploaded by Vecto\n":
     fail.append("put: wrong content")
 rc("putname", 0)
 if not os.path.exists(os.path.join(root, "incoming", "renamed.txt")):

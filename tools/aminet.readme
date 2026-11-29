@@ -7,11 +7,11 @@ Architecture: m68k-amigaos >= 2.0.4
 Requires:     a TCP/IP stack (bsdsocket.library)
 Kurz:         FTP-Client und Bibliothek in 68k-Assembler
 
-Vectro is an FTP client for classic AmigaOS, written entirely in 68k
+Vecto is an FTP client for classic AmigaOS, written entirely in 68k
 assembly: a Shell command for scripts and quick jobs, an interactive
 session like the classic ftp, and a Workbench program with the
 server's files and a local drawer side by side. The program is about
-20 KB, its engine, vectro.library, about 8 KB; it runs on a 68000.
+20 KB, its engine, vecto.library, about 8 KB; it runs on a 68000.
 
 Features
 --------
@@ -28,7 +28,7 @@ Features
 - Resuming both ways, ASCII or binary, passive (with EPSV when PASV is
   refused) or active, file dates kept, progress with the speed
 - Listings from MLSD, or LIST in the Unix and DOS/IIS styles
-- vectro.library for other programs: the web browser Velox uses it for
+- vecto.library for other programs: the web browser Velox uses it for
   its ftp:// pages
 
 Requirements
@@ -40,15 +40,15 @@ Requirements
 Installing
 ----------
 
-Copy the Vectro drawer anywhere. Vectro finds vectro.library in its
-Libs drawer; copy it to LIBS: for Velox. Vectro/Vectro.guide (an
+Copy the Vecto drawer anywhere. Vecto finds vecto.library in its
+Libs drawer; copy it to LIBS: for Velox. Vecto/Vecto.guide (an
 AmigaGuide) tells the rest.
 
 Source
 ------
 
-Vectro is free software under the GNU General Public License version 3
-(Vectro/LICENSE). The source is in Vectro/Source.
+Vecto is free software under the GNU General Public License version 3
+(Vecto/LICENSE). The source is in Vecto/Source.
 
 Changes in @VERSION@
 ----------------

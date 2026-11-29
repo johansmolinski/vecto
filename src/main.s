@@ -1,11 +1,11 @@
 ;
-; main.s - Vectro's entry: Workbench or Shell, the libraries, the
+; main.s - Vecto's entry: Workbench or Shell, the libraries, the
 ;          arguments; then the GUI (gui.s) or the Shell command (cli.s)
 ;
 
 	include	"prog.i"
 
-	xdef	G,OpenVectroLib
+	xdef	G,OpenVectoLib
 	xref	CliMain,GuiMain,FlushOut,PutStr
 
 STACK_SIZE	equ	32768
@@ -57,7 +57,7 @@ Start:
 	movem.l	(sp)+,d2-d7/a2-a6
 	rts
 
-	dc.b	"$VER: Vectro "
+	dc.b	"$VER: Vecto "
 	VERSION_STR
 	dc.b	" ("
 	VERSION_DATE
@@ -122,17 +122,17 @@ Main:
 	rts
 
 ;--------------------------------------------------------------------
-; OpenVectroLib - vectro.library: from LIBS:, else from the program's
+; OpenVectoLib - vecto.library: from LIBS:, else from the program's
 ; drawer (Libs/ in it, as the archive has it)
 ; Out: d0 = its base or 0 (g_VxBase)
 ;--------------------------------------------------------------------
-OpenVectroLib:
+OpenVectoLib:
 	move.l	a2,-(sp)
 	lea	LibNames(pc),a2
 .l:	tst.b	(a2)
 	beq.s	.no
 	move.l	a2,a1
-	moveq	#VECTRO_VERSION,d0
+	moveq	#VECTO_VERSION,d0
 	EXEC	OpenLibrary
 	move.l	d0,g_VxBase(a4)
 	bne.s	.x
@@ -144,12 +144,12 @@ OpenVectroLib:
 	tst.l	d0
 	rts
 
-LibNames:	VECTRONAME
-		dc.b	"PROGDIR:Libs/vectro.library",0
-		dc.b	"PROGDIR:vectro.library",0
+LibNames:	VECTONAME
+		dc.b	"PROGDIR:Libs/vecto.library",0
+		dc.b	"PROGDIR:vecto.library",0
 		dc.b	0
 DosName:	dc.b	"dos.library",0
-ProgName:	dc.b	"Vectro",0
+ProgName:	dc.b	"Vecto",0
 Template:	dc.b	"URL,FILES/M,TO/K,PUT/S,LS=LIST/S,ALL/S,RESUME/S,ASCII/S,"
 		dc.b	"ACTIVE/S,QUIET/S,VERBOSE/S,USER/K,PASSWORD/K,CMD/K,GUI/S,LOG/K",0
 	even

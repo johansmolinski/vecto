@@ -298,12 +298,12 @@ ErrorMsg:
 	rts
 
 ;--------------------------------------------------------------------
-; PutError - "Vectro: <a0>: <the session's error>" on a line
+; PutError - "Vecto: <a0>: <the session's error>" on a line
 ; In:  a0 = what failed (or 0)
 ;--------------------------------------------------------------------
 PutError:
 	move.l	a0,-(sp)
-	lea	SVectro(pc),a0
+	lea	SVecto(pc),a0
 	bsr	PutStr
 	move.l	(sp)+,d0
 	beq.s	.e
@@ -317,6 +317,6 @@ PutError:
 	bsr	PutStr
 	bra	PutNL
 
-SVectro:	dc.b	"Vectro: ",0
+SVecto:	dc.b	"Vecto: ",0
 SColon:		dc.b	": ",0
 	even
