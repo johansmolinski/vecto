@@ -1,0 +1,49 @@
+# Unix ls -l
+list drwxr-xr-x    2 ftp      ftp          4096 Nov 28 22:19 pub
+list -rw-r--r--    1 ftp      ftp      12345678 Mar  3  2025 big file.lha
+list -rw-r--r--    1 ftp      ftp           100 Dec 24 10:00 future-is-last-year
+list lrwxrwxrwx    1 ftp      ftp             7 Jan  1 00:00 latest -> v1.2.3
+list -rw-r--r--    1 owner        2048 Nov 28 09:05 nogroup
+list -rwsr-Sr-t    1 0 0 1 Feb 29  2024 modes
+list drwxr-xr-x+   3 u g 512 Oct 10 10:10 acl dir
+list -rw-r--r--    1 dec      jan          4096 Nov 28 22:19 month owners
+list -rw-r--r-- 1 u g 99999999999 Nov 28 22:19 huge
+list -rw-r--r-- 1 u g 42 2026-11-20 08:30 iso
+list -rw-r--r-- 1 u g 7 28 Nov 22:19 european
+list drwxr-xr-x 2 u g 4096 Nov 28 22:19 .
+list drwxr-xr-x 2 u g 4096 Nov 28 22:19 ..
+list total 1234
+list
+# DOS / IIS
+list 11-28-26  10:19PM       <DIR>          aminet
+list 01-02-1999  12:30AM            1,234,567 old.zip
+list 06-15-26  12:05PM                 512 noon.txt
+# MLSD
+list type=dir;modify=20261128221900;perm=el; pub
+list type=file;size=1024;modify=20261127081500.123;UNIX.mode=0644; readme.txt
+list type=cdir;modify=20261128221900; /pub
+list type=pdir;modify=20261128221900; /
+list type=OS.unix=symlink;modify=20260101000000; link
+list modify=20261128221900;size=5; no type fact
+list size=3;type=file; spaced  name
+# MDTM
+mdtm 20261128221900
+mdtm 19780101000000
+mdtm 1977
+# URLs
+url ftp://aminet.net/pub/aminet/
+url ftp://aminet.net
+url ftp://user:pa%40ss@host.example:2121/dir/file.lha;type=i
+url FTP://Host.Example/%2Fetc/motd
+url ftp://host//abs/path
+url aminet.net/pub
+url ftp://a@b:c@host/x
+url ftp://host/a%20b/c%zz
+url ftp://host/bad%0d%0aDELE%20x
+url http://host/x
+url ftp://host:99999/
+url ftp://host:21x/
+url ftp://:21/
+url ftp://host/dir/;type=d
+url ftp://host/pub/#?.lha
+url ftp://host/a#b@c/x

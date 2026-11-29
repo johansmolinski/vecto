@@ -1,0 +1,207 @@
+;
+; prog.i - common include for every module of Vectro (the program)
+;
+; Register conventions (as in Velox, see CLAUDE.md):
+;   a4        = the global block G, never changed
+;   d0-d1/a0-a1/a6 = scratch
+;   d2-d7/a2-a3/a5 = kept by every routine
+;   Results in d0, the CCR set from d0 unless the header says otherwise.
+;
+
+	IFND	VECTRO_PROG_I
+VECTRO_PROG_I	SET	1
+
+	include	"exec/types.i"
+	include	"exec/memory.i"
+	include	"exec/lists.i"
+	include	"exec/nodes.i"
+	include	"dos/dos.i"
+	include	"dos/dosextens.i"
+	include	"dos/rdargs.i"
+	include	"intuition/intuition.i"
+	include	"graphics/rastport.i"
+	include	"graphics/text.i"
+	include	"workbench/startup.i"
+	include	"utility/tagitem.i"
+	include	"libraries/gadtools.i"
+	include	"libraries/asl.i"
+	include	"lvo/exec_lib.i"
+	include	"lvo/dos_lib.i"
+	include	"lvo/intuition_lib.i"
+	include	"lvo/graphics_lib.i"
+	include	"lvo/gadtools_lib.i"
+	include	"lvo/asl_lib.i"
+	include	"vectro.i"
+
+VERSION_STR	MACRO
+	dc.b	"1.0"
+	ENDM
+VERSION_DATE	MACRO
+	dc.b	"29.11.2026"
+	ENDM
+
+PATH_MAX	equ	1024
+LINE_MAX	equ	1024
+OUT_SIZE	equ	1024
+ARGV_MAX	equ	8		; words of an interactive command
+STATUS_MAX	equ	160
+
+RC_OK		equ	0
+RC_WARN		equ	5
+RC_ERROR	equ	10
+RC_FAIL		equ	20
+
+; a directory read into memory (dir.s): a block of records
+	RSRESET
+db_Count	rs.l	1
+db_Used		rs.l	1		; bytes, from db_Data
+db_Cap		rs.l	1
+db_Data		rs.b	0
+	RSRESET
+dr_Size		rs.l	1
+dr_Date		rs.l	1
+dr_Type		rs.b	1		; VE_
+dr_Name		rs.b	0		; NUL terminated, then even
+
+; ReadArgs (main.s)
+	RSRESET
+ARG_URL		rs.l	1
+ARG_FILES	rs.l	1
+ARG_TO		rs.l	1
+ARG_PUT		rs.l	1
+ARG_LIST	rs.l	1
+ARG_ALL		rs.l	1
+ARG_RESUME	rs.l	1
+ARG_ASCII	rs.l	1
+ARG_ACTIVE	rs.l	1
+ARG_QUIET	rs.l	1
+ARG_VERBOSE	rs.l	1
+ARG_USER	rs.l	1
+ARG_PASSWORD	rs.l	1
+ARG_CMD		rs.l	1
+ARG_GUI		rs.l	1
+ARG_COUNT	rs.b	0
+
+;--------------------------------------------------------------------
+; The global block
+;--------------------------------------------------------------------
+	RSRESET
+g_SysBase	rs.l	1
+g_DOSBase	rs.l	1
+g_VxBase	rs.l	1
+g_IntuitionBase	rs.l	1
+g_GfxBase	rs.l	1
+g_GadToolsBase	rs.l	1
+g_AslBase	rs.l	1
+g_IconBase	rs.l	1
+g_WBMsg		rs.l	1
+g_StdOut	rs.l	1
+g_StdIn		rs.l	1
+g_RDArgs	rs.l	1
+g_Args		rs.l	ARG_COUNT/4
+g_Sess		rs.l	1		; the library's session
+g_Rc		rs.l	1		; the return code
+g_Gui		rs.l	1		; the GUI runs (not the Shell)
+g_Tty		rs.l	1		; the output is a console
+g_Prompt	rs.l	1		; the input is a console: prompt
+g_Quiet		rs.l	1
+g_Verbose	rs.l	1		; show the server's replies
+g_Resume	rs.l	1
+g_Progress	rs.l	1		; progress lines (a console, not QUIET)
+g_Break		rs.l	1		; Ctrl-C seen: stop the batch
+g_OutPos	rs.l	1
+g_ProgStart	rs.l	1		; the transfer's start (ticks)
+g_ProgLast	rs.l	1		; the last progress shown (ticks)
+g_ProgName	rs.l	1		; the file being transferred
+g_ProgFn	rs.l	1		; the front end's progress routine
+g_Files		rs.l	1		; files transferred in a batch
+g_Failed	rs.l	1		; ... and those that failed
+g_BatchBytes	rs.l	1		; bytes in a batch
+g_Dir		rs.l	1		; dir.s: the block being filled
+g_Pattern	rs.l	1		; a parsed pattern (mget)
+g_Argc		rs.l	1
+g_Rest		rs.l	1		; the command line after its first word
+g_QuitReq	rs.l	1		; quit the interactive loop
+g_OrigDir	rs.l	1		; the Shell's current directory
+g_Script	rs.l	1		; commands not typed: stop at an error
+g_Argv		rs.l	ARGV_MAX
+g_StackSwap	rs.l	3
+g_Url		rs.b	VU_SIZEOF
+g_Line		rs.b	LINE_MAX	; an interactive command
+g_Raw		rs.b	LINE_MAX	; ... as typed
+g_Remote	rs.b	PATH_MAX
+g_Local		rs.b	PATH_MAX
+g_Tmp		rs.b	PATH_MAX
+g_Status	rs.b	STATUS_MAX
+g_OutBuf	rs.b	OUT_SIZE
+; the GUI (gui.s)
+g_Screen	rs.l	1
+g_VisualInfo	rs.l	1
+g_Window	rs.l	1
+g_WinSig	rs.l	1
+g_GadList	rs.l	1
+g_Menu		rs.l	1
+g_Font		rs.l	1		; the screen's TextAttr
+g_FontH		rs.l	1
+g_FontW		rs.l	1
+g_GUrl		rs.l	1		; gadgets
+g_GRemote	rs.l	1
+g_GLocal	rs.l	1
+g_GLPath	rs.l	1
+g_GRPath	rs.l	1
+g_GButtons	rs.l	12
+g_RList		rs.b	LH_SIZE		; the listviews' lists
+g_LList		rs.b	LH_SIZE
+g_RNodes	rs.l	1		; their nodes (one block each)
+g_LNodes	rs.l	1
+g_RDir		rs.l	1		; the remote directory read
+g_LDir		rs.l	1		; the local one
+g_RSel		rs.l	1		; selected (-1 none)
+g_LSel		rs.l	1
+g_RClick	rs.l	2		; the last click: seconds, micros
+g_LClick	rs.l	2
+g_StatusY	rs.l	1		; the status line's place
+g_BarX		rs.l	1		; the progress bar
+g_BarW		rs.l	1
+g_BarY		rs.l	1
+g_BarH		rs.l	1
+g_Stop		rs.l	1		; Stop pressed during a transfer
+g_Busy		rs.l	1		; a transfer runs
+g_LPath		rs.b	PATH_MAX	; the local directory
+g_RPath		rs.b	PATH_MAX	; the remote directory
+g_Site		rs.b	PATH_MAX	; the address typed
+g_SIZEOF	rs.b	0
+
+;--------------------------------------------------------------------
+; Library call macros (they load a6, so a6 is always scratch)
+;--------------------------------------------------------------------
+EXEC	MACRO
+	move.l	g_SysBase(a4),a6
+	jsr	_LVO\1(a6)
+	ENDM
+DOS	MACRO
+	move.l	g_DOSBase(a4),a6
+	jsr	_LVO\1(a6)
+	ENDM
+VX	MACRO
+	move.l	g_VxBase(a4),a6
+	jsr	_LVO\1(a6)
+	ENDM
+INTUI	MACRO
+	move.l	g_IntuitionBase(a4),a6
+	jsr	_LVO\1(a6)
+	ENDM
+GFX	MACRO
+	move.l	g_GfxBase(a4),a6
+	jsr	_LVO\1(a6)
+	ENDM
+GT	MACRO
+	move.l	g_GadToolsBase(a4),a6
+	jsr	_LVO\1(a6)
+	ENDM
+ASLC	MACRO
+	move.l	g_AslBase(a4),a6
+	jsr	_LVO\1(a6)
+	ENDM
+
+	ENDC	; VECTRO_PROG_I

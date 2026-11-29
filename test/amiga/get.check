@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""checks for get.script"""
+import os
+import sys
+
+r = sys.argv[1]
+d = os.path.dirname(r)
+root = os.path.join(d, "..", "ftproot")
+res = open(r).read()
+fail = []
+
+
+def out(name):
+    return open(os.path.join(d, f"get-{name}.out"), "rb").read().decode("latin-1")
+
+
+def rc(name, want):
+    if f"{name} rc={want}" not in res.splitlines():
+        fail.append(f"{name}: expected rc={want}, got {[l for l in res.splitlines() if l.startswith(name + ' ')]}")
+
+
+def same(local, remote):
+    p = os.path.join(d, local)
+    want = open(os.path.join(root, remote), "rb").read()
+    if not os.path.exists(p):
+        fail.append(f"{local}: missing")
+    elif open(p, "rb").read() != want:
+        fail.append(f"{local}: differs ({os.path.getsize(p)} bytes, want {len(want)})")
+
+
+rc("hello", 0)
+same("hello.txt", "hello.txt")
+rc("big", 0)
+same("big.bin", "pub/big.bin")
+if "big.bin  292 KB" not in out("big"):
+    fail.append(f"big: output {out('big')!r}")
+rc("space", 0)
+same("with space.txt", "pub/with space.txt")
+if out("space"):
+    fail.append(f"space: QUIET printed {out('space')!r}")
+rc("list", 0)
+if "readme.txt" not in out("list") or "aminet" not in out("list"):
+    fail.append(f"list: {out('list')!r}")
+rc("dirnoslash", 0)
+if "tool.lha" not in out("dirnoslash"):
+    fail.append(f"dirnoslash: {out('dirnoslash')!r}")
+rc("missing", 10)
+if "550" not in out("missing"):
+    fail.append(f"missing: {out('missing')!r}")
+if os.path.exists(os.path.join(d, "missing.txt")):
+    fail.append("missing: an empty file was left")
+rc("badlogin", 10)
+if "530" not in out("badlogin"):
+    fail.append(f"badlogin: {out('badlogin')!r}")
+rc("refused", 10)
+if "Connection failed" not in out("refused"):
+    fail.append(f"refused: {out('refused')!r}")
+rc("nohost", 10)
+if "Host not found" not in out("nohost"):
+    fail.append(f"nohost: {out('nohost')!r}")
+rc("pattern", 0)
+same("tool.lha", "pub/aminet/tool.lha")
+same("game.lha", "pub/aminet/game.lha")
+if "2 files" not in out("pattern"):
+    fail.append(f"pattern: {out('pattern')!r}")
+rc("tree", 0)
+same("tree/tool.lha", "pub/aminet/tool.lha")
+same("tree/util/arc.lha", "pub/aminet/util/arc.lha")
+same("tree/util/README", "pub/aminet/util/README")
+rc("old", 0)
+same("old.txt", "pub/readme.txt")
+rc("oldtree", 0)
+same("oldtree/util/arc.lha", "pub/aminet/util/arc.lha")
+rc("ascii", 0)
+same("ascii.txt", "pub/readme.txt")
+rc("active", 0)
+same("active.txt", "pub/readme.txt")
+rc("put", 0)
+if open(os.path.join(root, "incoming", "up1.txt"), "rb").read() != b"uploaded by Vectro\n":
+    fail.append("put: wrong content")
+rc("putname", 0)
+if not os.path.exists(os.path.join(root, "incoming", "renamed.txt")):
+    fail.append("putname: not there")
+rc("complete", 0)
+log = open(os.path.join(d, "..", "ftp2122.log")).read()
+if "EPSV" not in log:
+    fail.append("old server: no EPSV after PASV was refused")
+mem = {k: v for k, v in (l.split() for l in res.splitlines() if l.startswith("mem_"))}
+print(f"memory: before={mem.get('mem_before')} after={mem.get('mem_after')}")
+if mem.get("mem_before") != mem.get("mem_after"):
+    fail.append("memory not fully returned")
+for f in fail:
+    print(f)
+sys.exit(1 if fail else 0)

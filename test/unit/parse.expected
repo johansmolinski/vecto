@@ -1,0 +1,92 @@
+# Unix ls -l
+list drwxr-xr-x    2 ftp      ftp          4096 Nov 28 22:19 pub
+  d 4096 2026-11-28 22:19 755 [pub]
+list -rw-r--r--    1 ftp      ftp      12345678 Mar  3  2025 big file.lha
+  f 12345678 2025-03-03 00:00 644 [big file.lha]
+list -rw-r--r--    1 ftp      ftp           100 Dec 24 10:00 future-is-last-year
+  f 100 2025-12-24 10:00 644 [future-is-last-year]
+list lrwxrwxrwx    1 ftp      ftp             7 Jan  1 00:00 latest -> v1.2.3
+  l 7 2026-01-01 00:00 777 [latest] -> [v1.2.3]
+list -rw-r--r--    1 owner        2048 Nov 28 09:05 nogroup
+  f 2048 2026-11-28 09:05 644 [nogroup]
+list -rwsr-Sr-t    1 0 0 1 Feb 29  2024 modes
+  f 1 2024-02-29 00:00 745 [modes]
+list drwxr-xr-x+   3 u g 512 Oct 10 10:10 acl dir
+  d 512 2026-10-10 10:10 755 [acl dir]
+list -rw-r--r--    1 dec      jan          4096 Nov 28 22:19 month owners
+  f 4096 2026-11-28 22:19 644 [month owners]
+list -rw-r--r-- 1 u g 99999999999 Nov 28 22:19 huge
+  f 4294967295 2026-11-28 22:19 644 [huge]
+list -rw-r--r-- 1 u g 42 2026-11-20 08:30 iso
+  f 42 2026-11-20 08:30 644 [iso]
+list -rw-r--r-- 1 u g 7 28 Nov 22:19 european
+  f 7 2026-11-28 22:19 644 [european]
+list drwxr-xr-x 2 u g 4096 Nov 28 22:19 .
+  no
+list drwxr-xr-x 2 u g 4096 Nov 28 22:19 ..
+  no
+list total 1234
+  no
+list
+# DOS / IIS
+list 11-28-26  10:19PM       <DIR>          aminet
+  d 0 2026-11-28 22:19 - [aminet]
+list 01-02-1999  12:30AM            1,234,567 old.zip
+  f 1234567 1999-01-02 00:30 - [old.zip]
+list 06-15-26  12:05PM                 512 noon.txt
+  f 512 2026-06-15 12:05 - [noon.txt]
+# MLSD
+list type=dir;modify=20261128221900;perm=el; pub
+  d 0 2026-11-28 22:19 - [pub]
+list type=file;size=1024;modify=20261127081500.123;UNIX.mode=0644; readme.txt
+  f 1024 2026-11-27 08:15 644 [readme.txt]
+list type=cdir;modify=20261128221900; /pub
+  no
+list type=pdir;modify=20261128221900; /
+  no
+list type=OS.unix=symlink;modify=20260101000000; link
+  l 0 2026-01-01 00:00 - [link]
+list modify=20261128221900;size=5; no type fact
+  f 5 2026-11-28 22:19 - [no type fact]
+list size=3;type=file; spaced  name
+  f 3 - - [spaced  name]
+# MDTM
+mdtm 20261128221900
+2026-11-28 22:19
+mdtm 19780101000000
+-
+mdtm 1977
+-
+# URLs
+url ftp://aminet.net/pub/aminet/
+  host=aminet.net port=21 user= pass= path=pub/aminet/ dir=1
+url ftp://aminet.net
+  host=aminet.net port=21 user= pass= path= dir=1
+url ftp://user:pa%40ss@host.example:2121/dir/file.lha;type=i
+  host=host.example port=2121 user=user pass=pa@ss path=dir/file.lha dir=0 type=i
+url FTP://Host.Example/%2Fetc/motd
+  host=host.example port=21 user= pass= path=/etc/motd dir=0
+url ftp://host//abs/path
+  host=host port=21 user= pass= path=/abs/path dir=0
+url aminet.net/pub
+  host=aminet.net port=21 user= pass= path=pub dir=0
+url ftp://a@b:c@host/x
+  host=host port=21 user=a@b pass=c path=x dir=0
+url ftp://host/a%20b/c%zz
+  host=host port=21 user= pass= path=a b/c%zz dir=0
+url ftp://host/bad%0d%0aDELE%20x
+  bad
+url http://host/x
+  bad
+url ftp://host:99999/
+  bad
+url ftp://host:21x/
+  bad
+url ftp://:21/
+  bad
+url ftp://host/dir/;type=d
+  host=host port=21 user= pass= path=dir/ dir=1 type=d
+url ftp://host/pub/#?.lha
+  host=host port=21 user= pass= path=pub/#?.lha dir=0
+url ftp://host/a#b@c/x
+  host=host port=21 user= pass= path=a#b@c/x dir=0

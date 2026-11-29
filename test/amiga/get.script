@@ -1,0 +1,51 @@
+; get: fetch files, list, errors (the Shell command, one job each)
+Echo >VECTRO:r/get.txt "get"
+VECTRO:Vectro ftp://127.0.0.1:2121/hello.txt TO=VECTRO:r/hello.txt >VECTRO:r/get-hello.out
+Echo >>VECTRO:r/get.txt "hello rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:2121/pub/big.bin TO=VECTRO:r >VECTRO:r/get-big.out
+Echo >>VECTRO:r/get.txt "big rc=$RC"
+VECTRO:Vectro "ftp://test:secret@127.0.0.1:2121/pub/with space.txt" TO=VECTRO:r QUIET >VECTRO:r/get-space.out
+Echo >>VECTRO:r/get.txt "space rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:2121/pub/ >VECTRO:r/get-list.out
+Echo >>VECTRO:r/get.txt "list rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:2121/pub/aminet >VECTRO:r/get-dirnoslash.out
+Echo >>VECTRO:r/get.txt "dirnoslash rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:2121/missing.txt TO=VECTRO:r >VECTRO:r/get-missing.out
+Echo >>VECTRO:r/get.txt "missing rc=$RC"
+VECTRO:Vectro ftp://wrong:pw@127.0.0.1:2121/hello.txt TO=VECTRO:r >VECTRO:r/get-badlogin.out
+Echo >>VECTRO:r/get.txt "badlogin rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:1/x >VECTRO:r/get-refused.out
+Echo >>VECTRO:r/get.txt "refused rc=$RC"
+VECTRO:Vectro ftp://no-such-host.invalid/x >VECTRO:r/get-nohost.out
+Echo >>VECTRO:r/get.txt "nohost rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:2121/pub/aminet/#?.lha TO=VECTRO:r >VECTRO:r/get-pattern.out
+Echo >>VECTRO:r/get.txt "pattern rc=$RC"
+MakeDir VECTRO:r/tree
+VECTRO:Vectro ftp://127.0.0.1:2121/pub/aminet/ ALL TO=VECTRO:r/tree >VECTRO:r/get-tree.out
+Echo >>VECTRO:r/get.txt "tree rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:2122/pub/readme.txt TO=VECTRO:r/old.txt >VECTRO:r/get-old.out
+Echo >>VECTRO:r/get.txt "old rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:2122/pub/aminet/ ALL TO=VECTRO:r/oldtree >VECTRO:r/get-oldtree.out
+Echo >>VECTRO:r/get.txt "oldtree rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:2121/pub/readme.txt ASCII TO=VECTRO:r/ascii.txt >VECTRO:r/get-ascii.out
+Echo >>VECTRO:r/get.txt "ascii rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:2121/pub/readme.txt ACTIVE TO=VECTRO:r/active.txt >VECTRO:r/get-active.out
+Echo >>VECTRO:r/get.txt "active rc=$RC"
+Echo >VECTRO:r/up1.txt "uploaded by Vectro"
+VECTRO:Vectro ftp://127.0.0.1:2121/incoming/ PUT VECTRO:r/up1.txt >VECTRO:r/get-put.out
+Echo >>VECTRO:r/get.txt "put rc=$RC"
+VECTRO:Vectro ftp://127.0.0.1:2121/incoming/renamed.txt PUT VECTRO:r/up1.txt >VECTRO:r/get-putname.out
+Echo >>VECTRO:r/get.txt "putname rc=$RC"
+Copy VECTRO:r/big.bin VECTRO:r/part.bin
+VECTRO:Vectro ftp://127.0.0.1:2121/pub/big.bin TO=VECTRO:r/big.bin RESUME >VECTRO:r/get-complete.out
+Echo >>VECTRO:r/get.txt "complete rc=$RC"
+Avail >NIL: FLUSH
+Echo >>VECTRO:r/get.txt "mem_before " NOLINE
+Avail >>VECTRO:r/get.txt TOTAL
+VECTRO:Vectro ftp://127.0.0.1:2121/pub/big.bin TO=NIL: >NIL:
+VECTRO:Vectro ftp://127.0.0.1:2121/pub/ >NIL:
+VECTRO:Vectro ftp://127.0.0.1:1/x >NIL:
+Avail >NIL: FLUSH
+Echo >>VECTRO:r/get.txt "mem_after " NOLINE
+Avail >>VECTRO:r/get.txt TOTAL
+Echo >>VECTRO:r/get.txt "done"
