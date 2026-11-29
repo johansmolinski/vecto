@@ -19,10 +19,16 @@ g = os.path.join(d, "gui")
 for path, want in ((os.path.join(g, "game.lha"), data(1234, 5)),
                    (os.path.join(g, "util", "arc.lha"), data(5000, 3)),
                    (os.path.join(g, "util", "README"), b"util readme\n"),
-                   (os.path.join(root, "pub", "game.lha"), data(1234, 5))):
+                   (os.path.join(root, "pub", "game.lha"), data(1234, 5)),
+                   (os.path.join(g, "hello.txt"),
+                    open(os.path.join(root, "hello.txt"), "rb").read())):
     if not os.path.exists(path) or open(path, "rb").read() != want:
         print("wrong or missing:", path)
         fail = True
+one = open(os.path.join(d, "..", "ftp2124.log")).read()
+if "(refused: one connection)" not in one:
+    print("2124: no second connection tried")
+    fail = True
 if "exit rc=0" not in open(r).read():
     print("exit:", open(r).read())
     fail = True

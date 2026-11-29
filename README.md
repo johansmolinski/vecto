@@ -105,9 +105,12 @@ have any size and uses the screen's font.
 - Double-click a directory to enter it, a file to transfer it to the
   other side. Get and Put do the same for the entry selected, and take
   a whole directory with all in it.
-- During a transfer the status line shows the file, how much is done
-  and the speed, with a bar. Stop (or Esc) stops it; the window can be
-  moved, resized and redrawn meanwhile.
+- Transfers run in the background on a second connection, so you go
+  on browsing meanwhile (more transfers wait their turn). The transfer
+  line shows the file, how much is done and the speed, with a bar;
+  Stop (or Esc) stops it and drops those waiting. A server that allows
+  one connection gets them on the window's own connection, as before.
+  Quitting while files come asks first.
 - Delete (it asks first), MkDir, Rename; Parent; Drawer (a requester);
   Reload. The Transfer menu has Resume, ASCII and Active mode.
 - Keys: cursor up and down select in a list, left and right go to the

@@ -196,7 +196,9 @@ The lists show the server's files on the left and the drawer's on the right, dra
   Drawer    choose a drawer in a requester
   Reload    read the drawer again
 
-During a transfer the status line shows the file, how far it is and its speed, and the bar fills. Stop (or Esc) stops it. The window can be moved, resized and redrawn meanwhile.
+Transfers run in the background, on a second connection to the server, so you can go on browsing (and start more: they wait their turn). The transfer line above the status line shows the file, how far it is, its speed and how many more wait, and the bar fills; at the end it says how many files came or went, or what failed. Stop (or Esc) stops the transfer and drops those waiting. A server that allows only one connection gets its transfers on the window's own connection instead, as they come: the window then waits for each, and Stop stops it. Quitting while files are being transferred asks first.
+
+While the window waits for the server (connecting, listing), Stop and Esc stop that. The window can be moved, resized and redrawn meanwhile.
 
 Menus: Project (Connect, Disconnect, Reload, About, Quit), Transfer (Get, Put, Resume files, ASCII, Active mode), Sites (Add this site, then the sites).
 
@@ -212,7 +214,7 @@ Menus: Project (Connect, Disconnect, Reload, About, Quit), Transfer (Get, Put, R
   Backspace            the directory above
   Del                  delete the remote entry selected
   Tab                  the address
-  Esc                  stop the transfer
+  Esc                  stop the transfers
 
   Amiga-O  connect          Amiga-D  disconnect
   Amiga-G  get              Amiga-P  put

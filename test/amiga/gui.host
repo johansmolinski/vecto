@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Host side of gui.script: browse, fetch, send, stop with keys."""
+"""Host side of gui.script: browse, fetch, send, stop with keys; browse
+while a file comes (the transfer process); a server that allows one
+connection (the window's own then)."""
 import os
 import sys
 import time
@@ -17,6 +19,21 @@ def step(msg):
     out.flush()
 
 
+def lines():
+    with open(log, "rb") as f:
+        return f.read().decode("latin-1").splitlines()
+
+
+def wait_line(line, n=1, timeout=60):
+    """until the log has n lines that are exactly `line`"""
+    end = time.time() + timeout
+    while time.time() < end:
+        if sum(1 for l in lines() if l == line) >= n:
+            return
+        time.sleep(0.3)
+    raise TimeoutError("no %dx %r: %r" % (n, line, lines()[-10:]))
+
+
 try:
     a = Amiga()
     wait_log(log, "rpath /pub")
@@ -31,12 +48,12 @@ try:
     a.key("Down", 2)                 # util/, game.lha
     wait_log(log, "sel game.lha")
     a.key("amiga+g")
-    wait_log(log, "status 1 file fetched")
+    wait_log(log, "xfer 1 file fetched")
     step("fetched game.lha")
     a.key("Up")                      # util/: all of it
     wait_log(log, "sel util")
     a.key("amiga+g")
-    wait_log(log, "status 2 files fetched")
+    wait_log(log, "xfer 2 files fetched")
     step("fetched util/")
     a.key("BackSpace")
     wait_log(log, "rpath /pub", 2)
@@ -45,22 +62,47 @@ try:
     a.key("Down", 2)
     wait_log(log, "sel game.lha", 2)
     a.key("amiga+p")
-    wait_log(log, "status 1 file sent")
+    wait_log(log, "xfer 1 file sent")
     step("sent game.lha")
     a.key("Tab")                     # the slow server
     a.key("amiga+x")
     a.type("ftp://127.0.0.1:2123/")
     a.key("Return")
-    wait_log(log, "rpath /")
+    wait_line("rpath /")
     a.key("Left")
     a.key("Down", 4)                 # incoming/ pub/ hello.txt slow.bin
     wait_log(log, "sel slow.bin")
-    a.key("amiga+g")
-    time.sleep(3)
+    a.key("amiga+g")                 # 400 KB at 20 KB/s: 20 s
+    wait_log(log, "queued slow.bin")
+    a.key("Up", 2)                   # meanwhile into pub/
+    wait_log(log, "sel pub")
+    a.key("Return")
+    wait_line("rpath /pub", 3, 15)
+    ls = lines()
+    if any(l.startswith("xfer ") for l in ls[ls.index("queued slow.bin"):]):
+        raise AssertionError("slow.bin ended before pub/ was listed")
+    step("browsed pub/ while slow.bin came")
+    time.sleep(2)
     a.shot(os.path.join(r, "gui-progress.png"))
     a.key("Escape")
-    wait_log(log, "status slow.bin: Stopped")
+    wait_log(log, "xfer slow.bin: Stopped")
     step("stopped slow.bin")
+    a.key("Tab")                     # a server of one connection
+    a.key("amiga+x")
+    a.type("ftp://127.0.0.1:2124/")
+    a.key("Return")
+    wait_line("rpath /", 2)
+    a.key("Left")
+    a.key("Down", 3)                 # incoming/ pub/ hello.txt
+    wait_log(log, "sel hello.txt")
+    a.key("amiga+g")
+    wait_log(log, "xfer 1 file fetched", 2)
+    step("one connection: fetched on the window's")
+    a.key("amiga+g")                 # now at once on the window's
+    wait_log(log, "xfer 1 file fetched", 3)
+    if sum(1 for l in lines() if l == "queued hello.txt") != 1:
+        raise AssertionError("hello.txt queued again: %r" % lines()[-12:])
+    step("the next on the window's at once")
     a.key("amiga+q")
     step("ok")
 except Exception as e:

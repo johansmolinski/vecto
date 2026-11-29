@@ -18,9 +18,12 @@ program) and `vecto.library` (the FTP engine, shared with Velox's
   (PASV/EPSV/PORT, transfers, listings), `parse.s` (LIST/MLSD lines,
   URLs, dates: pure, also linked into the unit tests).
 - `src/`: Vecto. `main.s` (startup), `cli.s` (Shell command and
-  session), `gui.s` (the window), `xfer.s` (transfers, patterns, trees
-  for both), `dir.s` (directories read into memory, sorted), `out.s`
-  (output, numbers, sizes, dates, error texts).
+  session), `gui.s` (the window), `bg.s` (the window's transfers in a
+  process with its own connection), `xfer.s` (transfers, patterns,
+  trees for both), `dir.s` (directories read into memory, sorted),
+  `out.s` (output, numbers, sizes, dates, error texts). Code that the
+  process runs (xfer.s, dir.s, out.s) keeps its state behind a4 and
+  never `lea G,a4`: hooks take their block from `vxs_UserData`.
 - `gfx/icon-mwb.png`: the icon (MagicWB's 8 colours), drawn by
   `tools/vecticon.py`: a cart carrying a page and a disk, on its way
   (vecto is Latin for "I carry": Vecto carries files). Change the
@@ -43,8 +46,8 @@ program) and `vecto.library` (the FTP engine, shared with Velox's
   raise them when a feature needs it.
 - `test/emu.sh --auto [TEST...]`: FS-UAE (A1200, Kickstart and
   Workbench 3.1, `build/` as `VECTO:`), with test FTP servers on 2121
-  (modern), 2122 (old: DOS LIST, no FEAT, PASV refused) and 2123 (slow,
-  20 KB/s). `TEST.prep` makes files first, `TEST.host` drives the GUI
+  (modern), 2122 (old: DOS LIST, no FEAT, PASV refused), 2123 (slow,
+  20 KB/s) and 2124 (one connection at a time). `TEST.prep` makes files first, `TEST.host` drives the GUI
   with keys (Velox's `test/xdrive.py`), `TEST.check` checks. Vecto's
   `LOG=` writes the GUI's events (status lines, paths, selections).
   Velox's emulator tests use port 2121 too: never run both at once.

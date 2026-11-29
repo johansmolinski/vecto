@@ -14,6 +14,8 @@
 #   2121  a modern server (FEAT, MLSD, SIZE, MDTM, REST, EPSV)
 #   2122  an old one: DOS-style LIST, no FEAT, PASV refused
 #   2123  a slow one (20 KB/s), for progress and stopping
+#   2124  one that allows one connection at a time (transfers then go
+#         on the window's connection)
 # MODEL=A600 runs the tests on a 68000 (Vecto is 68000 code), with the
 # A600's Kickstart 3.1 (AMIGA_DIR/a600.rom).
 set -eu
@@ -102,6 +104,8 @@ SRV=$!
 python3 "$ROOT/test/ftpserver.py" 2122 "$B/ftproot" --dos --no-feat --no-pasv --log "$B/ftp2122.log" 2>"$B/ftp2122.err" &
 SRV="$SRV $!"
 python3 "$ROOT/test/ftpserver.py" 2123 "$B/ftproot" --slow 20000 --log "$B/ftp2123.log" 2>"$B/ftp2123.err" &
+SRV="$SRV $!"
+python3 "$ROOT/test/ftpserver.py" 2124 "$B/ftproot" --one --log "$B/ftp2124.log" 2>"$B/ftp2124.err" &
 SRV="$SRV $!"
 XVFB=""
 if [ $AUTO = 1 ]; then

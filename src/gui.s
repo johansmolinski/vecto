@@ -1,9 +1,11 @@
 ;
 ; gui.s - Vecto on Workbench: a window with the server's files on the
 ;         left and a local drawer on the right (GadTools, the screen's
-;         font, any size).  Transfers keep the window answering: the
-;         library's waits pass its messages here (GuiSig), so Stop
-;         works and the window redraws while files come.
+;         font, any size).  Fetching and sending go to a process with
+;         its own connection (bg.s), so the window browses meanwhile;
+;         a server that allows one connection gets them on the
+;         window's.  The window answers during its own waits: the
+;         library passes its messages here (GuiSig), so Stop works.
 ;
 
 	include	"prog.i"
@@ -13,11 +15,12 @@
 	include	"dos/var.i"
 	include	"lvo/icon_lib.i"
 
-	xdef	GuiMain
+	xdef	GuiMain,DrawXfer,DrawBar,StopState,Log,FgJob,Again
 	xref	G,OpenVectoLib,StrCopy,StrLen,FmtNum,FmtSize,ErrorMsg
-	xref	ReadRemoteDir,ReadLocalDir,FreeDir,DirIndex
-	xref	GetFile,PutFile,GetTree,PutTree,XferStart,Rate,Percent
+	xref	ReadRemoteDir,ReadLocalDir,FreeDir,DirIndex,StrICmp
+	xref	GetFile,PutFile,GetTree,PutTree,XferStart,ProgText,DoneText
 	xref	RemoteJoin,LocalJoin,BaseName
+	xref	BgInit,BgQueue,BgStop,BgEnd,BgSigs,BgIdle,BgCount,StrSame
 
 MI_CONNECT	equ	1
 MI_DISCONNECT	equ	2
@@ -75,7 +78,9 @@ GuiMain:
 	lea	MsgNoTcp(pc),a0
 	bsr	Alert
 	bra	.libs
-.sess:	moveq	#-1,d0
+.sess:	jsr	XferStart		; (its hooks find this block)
+	moveq	#-1,d0
+	move.l	d0,g_BarPct(a4)
 	move.l	d0,g_RSide+sd_Sel(a4)
 	move.l	d0,g_LSide+sd_Sel(a4)
 	moveq	#GID_RLIST,d0
@@ -95,8 +100,10 @@ GuiMain:
 .nolog:	moveq	#RC_FAIL,d2
 	bsr	OpenWin
 	beq.s	.close
+	jsr	BgInit			; (the transfer process's signal)
+	or.l	g_WinSig(a4),d0
 	move.l	g_Sess(a4),a0		; the window answers during waits
-	move.l	g_WinSig(a4),vxs_SigMask(a0)
+	move.l	d0,vxs_SigMask(a0)
 	lea	GuiSig(pc),a1
 	move.l	a1,vxs_SigHook(a0)
 	jsr	XferStart
@@ -110,6 +117,15 @@ GuiMain:
 	clr.l	g_Busy(a4)
 	bsr	Connect
 .loop:	bsr	EventLoop
+	jsr	BgCount			; transfers under way: quit anyway?
+	beq.s	.end
+	lea	MsgQuitXfer(pc),a0
+	lea	SQuitCancel(pc),a1
+	bsr	Ask
+	bne.s	.end
+	clr.l	g_QuitReq(a4)
+	bra.s	.loop
+.end:	jsr	BgEnd			; (stopped, the process waited for)
 	bsr	SaveSettings
 	moveq	#RC_OK,d2
 .close:	move.l	g_Sess(a4),a0
@@ -145,6 +161,9 @@ GfxName:	dc.b	"graphics.library",0
 GtName:		dc.b	"gadtools.library",0
 AslName:	dc.b	"asl.library",0
 IconName:	dc.b	"icon.library",0
+MsgQuitXfer:	dc.b	"Files are being transferred.",10
+		dc.b	"Stop them and quit?",0
+SQuitCancel:	dc.b	"Quit|Cancel",0
 MsgNoLib:	dc.b	"Vecto needs vecto.library.",10
 		dc.b	"Copy it from Vecto/Libs to LIBS:.",0
 MsgNoTcp:	dc.b	"Vecto needs a TCP/IP stack",10
@@ -558,13 +577,15 @@ STitle:	dc.b	"Vecto",0
 ; Limits - the smallest window the gadgets fit in
 Limits:	movem.l	d2-d3,-(sp)
 	move.l	g_Window(a4),a0
-	move.l	g_FontY(a4),d1		; 4 rows of gadgets, 3 lines listed
+	move.l	g_FontY(a4),d1		; 5 rows of gadgets, 3 lines listed
 	addq.l	#6,d1
+	move.l	d1,d0
 	lsl.l	#2,d1
+	add.l	d0,d1
 	move.l	g_FontY(a4),d0
 	mulu.w	#3,d0
 	add.l	d0,d1
-	add.l	#40,d1
+	add.l	#44,d1
 	moveq	#0,d0
 	move.b	wd_BorderTop(a0),d0
 	add.l	d0,d1
@@ -595,7 +616,8 @@ L_LY	equ	24			; the lists
 L_LH	equ	28
 L_BY	equ	32			; the buttons
 L_SY	equ	36			; the status line
-L_SIZE	equ	40
+L_TY	equ	40			; the transfer line (above it)
+L_SIZE	equ	44
 
 MakeGads:
 	movem.l	d2-d7/a2-a3/a5,-(sp)
@@ -632,14 +654,17 @@ MakeGads:
 	move.l	g_FontY(a4),d0
 	addq.l	#6,d0
 	move.l	d0,L_GH(a5)
-	moveq	#0,d1			; from the bottom: status, buttons
-	move.w	wd_Height(a3),d1
+	moveq	#0,d1			; from the bottom: status, transfers,
+	move.w	wd_Height(a3),d1	; buttons
 	moveq	#0,d2
 	move.b	wd_BorderBottom(a3),d2
 	sub.l	d2,d1
 	subq.l	#3,d1
 	sub.l	d0,d1
 	move.l	d1,L_SY(a5)
+	sub.l	d0,d1
+	subq.l	#4,d1
+	move.l	d1,L_TY(a5)
 	sub.l	d0,d1
 	subq.l	#4,d1
 	move.l	d1,L_BY(a5)
@@ -723,8 +748,12 @@ MakeGads:
 	moveq	#3,d6
 	bsr	Buttons
 
-	; the status line, the progress bar, Stop
-	move.l	L_SY(a5),d3
+	; the transfer line: its text, the progress bar, Stop
+	jsr	BgCount			; Stop: off unless busy or transferring
+	or.l	g_Busy(a4),d0
+	seq	d7
+	and.l	#1,d7
+	move.l	L_TY(a5),d3
 	move.l	g_FontX(a4),d4		; Stop: 4 letters
 	lsl.l	#2,d4
 	add.l	#16,d4
@@ -735,9 +764,6 @@ MakeGads:
 	moveq	#GID_STOP,d1
 	lea	LStop(pc),a0
 	clr.l	-(sp)
-	move.l	g_Busy(a4),d7		; disabled unless busy
-	seq	d7
-	and.l	#1,d7
 	move.l	d7,-(sp)
 	pea	GA_Disabled
 	move.l	sp,a1
@@ -753,11 +779,14 @@ MakeGads:
 	move.l	d3,g_BarY(a4)
 	move.l	L_GH(a5),g_BarH(a4)
 	move.l	L_X(a5),d0
-	move.l	d0,g_StatX(a4)
-	move.l	d3,g_StatY(a4)
+	move.l	d0,g_XferX(a4)
+	move.l	d3,g_XferY(a4)
 	sub.l	d0,d2
 	subq.l	#6,d2
-	move.l	d2,g_StatW(a4)
+	move.l	d2,g_XferW(a4)
+	move.l	d0,g_StatX(a4)		; the status line under it
+	move.l	L_SY(a5),g_StatY(a4)
+	move.l	L_W(a5),g_StatW(a4)
 	tst.l	g_GadFail(a4)
 	bne.s	.fail
 	move.l	a3,a0			; into the window
@@ -775,6 +804,10 @@ MakeGads:
 	suba.l	a1,a1
 	GT	GT_RefreshWindow
 	bsr	DrawStatus
+	moveq	#1,d0			; (drawn again: not logged)
+	bsr	DrawXfer
+	move.l	g_BarPct(a4),d0
+	bsr	DrawBar
 	moveq	#1,d0
 	bra.s	.x
 .fail:	bsr	FreeGads
@@ -1180,15 +1213,38 @@ StatusError:
 	jsr	ErrorMsg
 	move.l	g_Screen(a4),a0
 	INTUI	DisplayBeep
-; DrawStatus - g_Status at the bottom, cut to fit
+; DrawStatus - g_Status at the bottom
 DrawStatus:
-	movem.l	d2-d5/a2-a3,-(sp)
-	tst.l	g_ProgDraw(a4)		; (not the progress)
-	bne.s	.nolog
 	lea	LStatus(pc),a0
 	lea	g_Status(a4),a1
 	bsr	Log
-.nolog:	move.l	g_Window(a4),d0
+	lea	g_Status(a4),a0
+	move.l	g_StatX(a4),d0
+	move.l	g_StatY(a4),d1
+	move.l	g_StatW(a4),d2
+	bra.s	DrawLine
+
+; DrawXfer - g_XText in the transfer line.  In: d0 = 1 for progress
+; (not logged)
+DrawXfer:
+	tst.l	d0
+	bne.s	.d
+	lea	LXfer(pc),a0
+	lea	g_XText(a4),a1
+	bsr	Log
+.d:	lea	g_XText(a4),a0
+	move.l	g_XferX(a4),d0
+	move.l	g_XferY(a4),d1
+	move.l	g_XferW(a4),d2
+; DrawLine - text a0 in the line at d0, d1, d2 wide (cleared, cut to
+; fit)
+DrawLine:
+	movem.l	d2-d7/a2-a3/a5,-(sp)
+	move.l	a0,a5
+	move.l	d0,d5
+	move.l	d1,d6
+	move.l	d2,d7
+	move.l	g_Window(a4),d0
 	beq	.x
 	move.l	d0,a0
 	move.l	wd_RPort(a0),a2
@@ -1198,11 +1254,11 @@ DrawStatus:
 	move.w	BACKGROUNDPEN*2(a0),d0
 	GFX	SetAPen
 	move.l	a2,a1
-	move.l	g_StatX(a4),d0
-	move.l	g_StatY(a4),d1
-	move.l	d0,d2
-	add.l	g_StatW(a4),d2
-	move.l	d1,d3
+	move.l	d5,d0
+	move.l	d6,d1
+	move.l	d5,d2
+	add.l	d7,d2
+	move.l	d6,d3
 	add.l	g_BarH(a4),d3
 	subq.l	#1,d3
 	GFX	RectFill
@@ -1211,18 +1267,18 @@ DrawStatus:
 	moveq	#0,d0
 	move.w	TEXTPEN*2(a0),d0
 	GFX	SetAPen
-	lea	g_Status(a4),a0		; how much fits
+	move.l	a5,a0			; how much fits
 	jsr	StrLen
 	move.l	d0,d4
 	beq.s	.x
 	lea	-te_SIZEOF(sp),sp
 	move.l	a2,a1
-	lea	g_Status(a4),a0
+	move.l	a5,a0
 	move.l	d4,d0
 	move.l	sp,a2
 	suba.l	a3,a3
 	moveq	#1,d1
-	move.l	g_StatW(a4),d2
+	move.l	d7,d2
 	move.l	g_FontY(a4),d3
 	GFX	TextFit
 	lea	te_SIZEOF(sp),sp
@@ -1230,18 +1286,19 @@ DrawStatus:
 	move.l	g_Window(a4),a0
 	move.l	wd_RPort(a0),a1
 	move.l	a1,a2
-	move.l	g_StatX(a4),d0
-	move.l	g_StatY(a4),d1
+	move.l	d5,d0
+	move.l	d6,d1
 	addq.l	#3,d1
 	add.l	g_Baseline(a4),d1
 	GFX	Move
 	move.l	a2,a1
-	lea	g_Status(a4),a0
+	move.l	a5,a0
 	move.l	d4,d0
 	GFX	Text
-.x:	movem.l	(sp)+,d2-d5/a2-a3
+.x:	movem.l	(sp)+,d2-d7/a2-a3/a5
 	rts
 
+LXfer:		dc.b	"xfer",0
 LStatus:	dc.b	"status",0
 LRPath:		dc.b	"rpath",0
 LLPath:		dc.b	"lpath",0
@@ -1252,6 +1309,7 @@ LSel:		dc.b	"sel",0
 DrawBar:
 	movem.l	d2-d5/a2,-(sp)
 	move.l	d0,d5
+	move.l	d0,g_BarPct(a4)
 	move.l	g_Window(a4),d0
 	beq	.x
 	move.l	d0,a0
@@ -1333,56 +1391,21 @@ DrawBar:
 	rts
 
 ;--------------------------------------------------------------------
-; GuiProg - g_ProgFn: d0 = 0 under way ("Fetching name: 45% of
-; 2.7 MB, 12.3 KB/s" and the bar); 1, 2: the end of a file
+; GuiProg - g_ProgFn of transfers made here: d0 = 0 under way ("name:
+; 45% of 2.7 MB, 12.3 KB/s" and the bar); 1, 2: the end of a file
 ;--------------------------------------------------------------------
 GuiProg:
-	movem.l	d2/a2,-(sp)
 	tst.l	d0
 	bne.s	.x
-	lea	g_Status(a4),a2
-	move.l	g_ProgName(a4),a0
-	move.l	a2,a1
-	jsr	StrCopy
-	move.b	#':',(a1)+
-	move.b	#' ',(a1)+
-	move.l	a1,a2
-	jsr	Percent
-	move.l	d0,d2
-	bmi.s	.sz
-	move.l	a2,a0
-	jsr	FmtNum
-	lea	SPctOf(pc),a1
-.c:	move.b	(a1)+,(a0)+
-	bne.s	.c
-	subq.l	#1,a0
-	move.l	g_Sess(a4),a1
-	move.l	vxs_Total(a1),d0
-	jsr	FmtSize
-	bra.s	.rate
-.sz:	move.l	g_Sess(a4),a1
-	move.l	vxs_Bytes(a1),d0
-	move.l	a2,a0
-	jsr	FmtSize
-.rate:	move.b	#',',(a0)+
-	move.b	#' ',(a0)+
-	move.l	a0,a2
-	jsr	Rate
-	move.l	a2,a0
-	jsr	FmtSize
-	move.b	#'/',(a0)+
-	move.b	#'s',(a0)+
-	clr.b	(a0)
-	move.l	#1,g_ProgDraw(a4)
-	bsr	DrawStatus
-	clr.l	g_ProgDraw(a4)
-	move.l	d2,d0
+	lea	g_XText(a4),a0
+	jsr	ProgText
+	move.l	d0,-(sp)
+	moveq	#1,d0
+	bsr	DrawXfer
+	move.l	(sp)+,d0
 	bsr	DrawBar
-.x:	movem.l	(sp)+,d2/a2
-	rts
+.x:	rts
 
-SPctOf:	dc.b	"% of ",0
-	even
 
 ;--------------------------------------------------------------------
 ; GuiSig - the session's signal hook: window messages during a wait.
@@ -1390,7 +1413,10 @@ SPctOf:	dc.b	"% of ",0
 ;--------------------------------------------------------------------
 GuiSig:	move.l	a4,-(sp)
 	lea	G,a4
-	bsr.s	BusyMsgs
+	and.l	g_BgMask(a4),d0		; the transfer process's news
+	beq.s	.w
+	jsr	BgSigs
+.w:	bsr.s	BusyMsgs
 	move.l	g_Stop(a4),d0
 	move.l	(sp)+,a4
 	rts
@@ -1479,13 +1505,12 @@ Busy:	moveq	#1,d0
 .x:	rts
 
 Idle:	clr.l	g_Busy(a4)
-	moveq	#GID_STOP,d0
-	move.l	#GA_Disabled,d1
-	move.l	#1,a1
-	bsr	SetGad
+	bsr	StopState
+	tst.l	g_BgProc(a4)		; (the bar: the process's, if it runs)
+	bne.s	.p
 	moveq	#-1,d0
 	bsr	DrawBar
-	move.l	g_IntuitionBase(a4),a0
+.p:	move.l	g_IntuitionBase(a4),a0
 	cmp.w	#39,LIB_VERSION(a0)
 	blo.s	.x
 	clr.l	-(sp)
@@ -1495,6 +1520,17 @@ Idle:	clr.l	g_Busy(a4)
 	addq.l	#4,sp
 .x:	rts
 
+; StopState - Stop usable while busy or transfers run
+StopState:
+	jsr	BgCount
+	or.l	g_Busy(a4),d0
+	seq	d1
+	and.l	#1,d1
+	move.l	d1,a1
+	moveq	#GID_STOP,d0
+	move.l	#GA_Disabled,d1
+	bra	SetGad
+
 ;--------------------------------------------------------------------
 ; EventLoop - until Quit or the close box
 ;--------------------------------------------------------------------
@@ -1502,12 +1538,23 @@ EventLoop:
 	movem.l	d2-d5/a2,-(sp)
 .wait:	tst.l	g_QuitReq(a4)
 	bne	.x
+	jsr	BgIdle			; (what transfers left to do here)
+	tst.l	g_QuitReq(a4)
+	bne	.x
 	move.l	g_WinSig(a4),d0
+	or.l	g_BgMask(a4),d0
 	or.l	#SIGBREAKF_CTRL_C,d0
 	EXEC	Wait
-	and.l	#SIGBREAKF_CTRL_C,d0
+	move.l	d0,d2
+	and.l	g_BgMask(a4),d0
+	beq.s	.nb
+	jsr	BgSigs
+.nb:	and.l	#SIGBREAKF_CTRL_C,d2
 	bne	.x
 .msg:	tst.l	g_QuitReq(a4)
+	bne	.x
+	jsr	BgIdle			; (before the next message: a list
+	tst.l	g_QuitReq(a4)		; read again before keys move in it)
 	bne	.x
 	move.l	g_Window(a4),a0
 	move.l	wd_UserPort(a0),a0
@@ -1558,8 +1605,12 @@ EventLoop:
 	rts
 
 ; Key - d0 = a key: Tab to the address; Return opens the entry
-; selected, Backspace goes up, Del deletes (in the list of g_Focus)
-Key:	cmp.b	#9,d0
+; selected, Backspace goes up, Del deletes (in the list of g_Focus);
+; Esc stops the transfers
+Key:	cmp.b	#27,d0
+	bne.s	.tab
+	jmp	BgStop
+.tab:	cmp.b	#9,d0
 	bne.s	.ret
 	move.l	a2,-(sp)
 	moveq	#GID_URL,d0
@@ -1684,7 +1735,9 @@ GadgetUp:
 	beq	DoDrawer
 	cmp.w	#GID_RELOAD,d0
 	beq	LocalRead
-	rts
+	cmp.w	#GID_STOP,d0		; (not busy: the transfers)
+	bne.s	.x
+	jmp	BgStop
 .rlist:	clr.l	g_Focus(a4)
 	lea	g_RSide(a4),a0
 	bsr.s	Click
@@ -1840,7 +1893,8 @@ ConnectSite:
 	lea	MsgBadUrl(pc),a0
 	bsr	Status
 	bra	.x
-.ok:	bsr	Busy
+.ok:	clr.l	g_OneConn(a4)		; (a new site: two connections tried)
+	bsr	Busy
 	lea	g_Status(a4),a1		; "Connecting to host..."
 	lea	MsgConnecting(pc),a0
 	jsr	StrCopy
@@ -2210,6 +2264,10 @@ DoGet:	movem.l	d2/a2,-(sp)
 	move.l	a4,d0
 	add.l	#g_Local,d0
 	jsr	LocalJoin
+	moveq	#JK_GET,d0		; in the background if it can be
+	move.l	a2,a0
+	jsr	BgQueue
+	bne.s	.x
 	bsr	Busy
 	lea	dr_Name(a2),a0
 	lea	g_Local(a4),a1
@@ -2242,6 +2300,10 @@ DoPut:	movem.l	d2/a2,-(sp)
 	move.l	a4,d0
 	add.l	#g_Local,d0
 	jsr	LocalJoin
+	moveq	#JK_PUT,d0		; in the background if it can be
+	move.l	a2,a0
+	jsr	BgQueue
+	bne.s	.x
 	bsr	Busy
 	lea	g_Local(a4),a0
 	lea	dr_Name(a2),a1
@@ -2289,36 +2351,96 @@ Quit:	tst.l	g_QuitReq(a4)
 	moveq	#1,d0
 .x:	rts
 
-; Done - after a transfer: "3 files fetched, 1.2 MB" or the error
+; Done - after a transfer made here: the transfer line says how it
+; went ("3 files fetched, 1.2 MB", or the error, with a beep)
 ; In:  a0 = " fetched, " or " sent, "
-Done:	movem.l	a2,-(sp)
+Done:	move.l	a0,a1
+	lea	g_XText(a4),a0
+	jsr	DoneText
+	bne.s	.ok
+	move.l	g_Screen(a4),a0
+	INTUI	DisplayBeep
+.ok:	moveq	#0,d0
+	bra	DrawXfer
+
+;--------------------------------------------------------------------
+; FgJob - a transfer the process had no connection for (the server
+; allows one): made here, on the window's connection, in its directory
+; (gone to and back), when it is the same site
+; In:  a0 = the job
+;--------------------------------------------------------------------
+FgJob:	movem.l	d2/a2,-(sp)
 	move.l	a0,a2
-	tst.l	g_Failed(a4)
-	bne.s	.err
-	lea	g_Status(a4),a0
-	move.l	g_Files(a4),d0
-	jsr	FmtNum
-	move.l	a0,a1
-	lea	MsgFiles(pc),a0
-	cmp.l	#1,g_Files(a4)
-	bne.s	.p
-	lea	MsgFile(pc),a0
-.p:	jsr	StrCopy
-	move.l	a2,a0
-	jsr	StrCopy
-	move.l	a1,a0
-	move.l	g_BatchBytes(a4),d0
-	jsr	FmtSize
-	bsr	DrawStatus
+	move.l	g_Sess(a4),a0
+	tst.l	vxs_Connected(a0)
+	beq	.other
+	move.l	g_Url+vxu_Port(a4),d0
+	cmp.l	j_Url+vxu_Port(a2),d0
+	bne	.other
+	lea	g_Url+vxu_Host(a4),a0
+	lea	j_Url+vxu_Host(a2),a1
+	jsr	StrICmp
+	bne	.other
+	moveq	#1,d0			; from now on: here
+	move.l	d0,g_OneConn(a4)
+	bsr	Busy
+	moveq	#0,d2			; 1: gone to its directory
+	lea	j_RDir(a2),a0
+	lea	g_RPath(a4),a1
+	jsr	StrSame
+	bne.s	.here
+	lea	SCwd(pc),a0
+	lea	j_RDir(a2),a1
+	bsr	Command
+	beq.s	.cwdf
+	moveq	#1,d2
+.here:	tst.l	j_Kind(a2)
+	bne.s	.put
+	lea	j_Name(a2),a0
+	lea	j_Local(a2),a1
+	tst.l	j_Tree(a2)
+	bne.s	.gt
+	jsr	GetFile
+	bra.s	.got
+.gt:	jsr	GetTree
+.got:	moveq	#1,d0
+	move.l	d0,g_DirtyL(a4)
+	lea	MsgFetched(pc),a0
+	bra.s	.done
+.put:	lea	j_Local(a2),a0
+	lea	j_Name(a2),a1
+	tst.l	j_Tree(a2)
+	bne.s	.pt
+	jsr	PutFile
+	bra.s	.pd
+.pt:	jsr	PutTree
+.pd:	moveq	#1,d0
+	move.l	d0,g_DirtyR(a4)
+	lea	MsgSent(pc),a0
+.done:	move.l	a0,-(sp)
+	bsr	Idle
+	move.l	(sp)+,a0
+	bsr	Done
+	tst.l	d2			; back to the directory shown
+	beq.s	.x
+	lea	SCwd(pc),a0
+	lea	g_RPath(a4),a1
+	bsr	Command
 	bra.s	.x
-.err:	move.l	g_ProgName(a4),a0
-	bsr	StatusError
-.x:	movem.l	(sp)+,a2
+.cwdf:	bsr	Idle
+	lea	j_RDir(a2),a0
+	bra.s	.fail
+.other:	move.l	g_Sess(a4),a0		; "name: Not connected"
+	move.l	#VXERR_NOCONN,vxs_Error(a0)
+	lea	j_Name(a2),a0
+.fail:	move.l	a0,g_ProgName(a4)
+	moveq	#1,d0
+	move.l	d0,g_Failed(a4)
+	lea	MsgFetched(pc),a0
+	bsr	Done
+.x:	movem.l	(sp)+,d2/a2
 	rts
 
-MsgFiles:	dc.b	" files",0
-MsgFile:	dc.b	" file",0
-	even
 
 ; DoDelete - the remote entry selected, after asking
 DoDelete:
@@ -2687,6 +2809,98 @@ SideSet:
 	GT	GT_SetGadgetAttrsA
 	lea	28(sp),sp
 .x:	movem.l	(sp)+,d2-d4/a2-a3/a5
+	rts
+
+; Again - a list read again after a transfer (d0 = 0 the drawer's, 1
+; the server's), keeping its selected entry (by name) and its top
+Again:	movem.l	d2-d4/a2-a3,-(sp)
+	lea	-256(sp),sp
+	move.l	d0,d3
+	lea	g_LSide(a4),a2
+	tst.l	d3
+	beq.s	.s
+	lea	g_RSide(a4),a2
+.s:	clr.b	(sp)			; the name selected
+	move.l	a2,a0
+	bsr	Selected
+	beq.s	.top
+	lea	dr_Name(a0),a0
+	move.l	sp,a1
+	move.w	#254,d0
+.c:	move.b	(a0)+,(a1)+
+	dbeq	d0,.c
+	clr.b	(a1)
+.top:	move.l	a2,a0
+	bsr	ListTop
+	move.l	d0,d2
+	tst.l	d3
+	bne.s	.r
+	bsr	LocalRead
+	bra.s	.find
+.r:	bsr	RemoteRead
+.find:	moveq	#-1,d4			; that name again
+	tst.b	(sp)
+	beq.s	.set
+	move.l	sd_Index(a2),d0
+	beq.s	.set
+	move.l	d0,a3
+	moveq	#0,d3
+.f:	move.l	(a3)+,d0
+	beq.s	.set
+	move.l	d0,a0
+	lea	dr_Name(a0),a0
+	move.l	sp,a1
+	jsr	StrSame
+	bne.s	.got
+	addq.l	#1,d3
+	bra.s	.f
+.got:	move.l	d3,d4
+.set:	move.l	d4,d0			; (nothing to keep: none selected,
+	addq.l	#1,d0			; the top at 0)
+	or.l	d2,d0
+	beq.s	.x
+	tst.l	sd_Index(a2)
+	beq.s	.x
+	move.l	d4,sd_Sel(a2)
+	clr.l	-(sp)
+	move.l	d2,-(sp)
+	pea	GTLV_Top
+	move.l	d4,-(sp)
+	pea	GTLV_Selected
+	move.l	sd_Gad(a2),d0
+	bsr	GadPtr
+	move.l	g_Window(a4),a1
+	suba.l	a2,a2
+	move.l	sp,a3
+	GT	GT_SetGadgetAttrsA
+	lea	20(sp),sp
+.x:	lea	256(sp),sp
+	movem.l	(sp)+,d2-d4/a2-a3
+	rts
+
+; ListTop - side a0's first line shown (0 before GadTools V39)
+; Out: d0 = its number
+ListTop:
+	movem.l	a2-a3,-(sp)
+	moveq	#0,d1
+	move.l	g_GadToolsBase(a4),a1
+	cmp.w	#39,LIB_VERSION(a1)
+	blo.s	.x
+	move.l	d1,-(sp)		; (the answer)
+	move.l	sp,d1
+	clr.l	-(sp)
+	move.l	d1,-(sp)
+	pea	GTLV_Top
+	move.l	sd_Gad(a0),d0
+	bsr	GadPtr
+	move.l	g_Window(a4),a1
+	suba.l	a2,a2
+	move.l	sp,a3
+	GT	GT_GetGadgetAttrsA
+	lea	12(sp),sp
+	move.l	(sp)+,d1
+.x:	move.l	d1,d0
+	movem.l	(sp)+,a2-a3
 	rts
 
 ; SideFree - side a0's directory, index and nodes freed (its list

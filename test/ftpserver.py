@@ -11,6 +11,7 @@ write.  Options make it behave like other servers:
     --dos         LIST in the DOS/IIS style
     --no-pasv     PASV refused (500): EPSV only
     --slow N      data connections send N bytes a second
+    --one         one connection at a time: a second one gets 421
     --log FILE    the commands received, one a line
 """
 import os
@@ -30,6 +31,8 @@ if "--slow" in ARGS:
     SLOW = int(ARGS[ARGS.index("--slow") + 1])
 if "--log" in ARGS:
     LOG = open(ARGS[ARGS.index("--log") + 1], "a", buffering=1)
+ACTIVE = [0]
+ACTIVE_LOCK = threading.Lock()
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
@@ -131,6 +134,26 @@ class Session(threading.Thread):
         return ("".join(l + "\r\n" for l in out)).encode("latin-1")
 
     def run(self):
+        with ACTIVE_LOCK:
+            busy = "--one" in OPT and ACTIVE[0] > 0
+            if not busy:
+                ACTIVE[0] += 1
+        if busy:
+            if LOG:
+                LOG.write("(refused: one connection)\n")
+            try:
+                self.reply("421 One connection at a time")
+            except OSError:
+                pass
+            self.c.close()
+            return
+        try:
+            self.serve()
+        finally:
+            with ACTIVE_LOCK:
+                ACTIVE[0] -= 1
+
+    def serve(self):
         self.reply("220 Vecto test server ready")
         try:
             while True:

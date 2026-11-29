@@ -42,7 +42,7 @@ ReadRemoteDir:
 ; DirHook - VxList's hook: a1 = VxEntry.  Out: d0 = 0 when out of memory
 DirHook:
 	movem.l	d2/a4,-(sp)
-	lea	G,a4
+	move.l	vxs_UserData(a0),a4	; (the window's block or the process's)
 	move.l	vxe_Name(a1),a0
 	move.l	vxe_Size(a1),d0
 	move.l	vxe_Date(a1),d1

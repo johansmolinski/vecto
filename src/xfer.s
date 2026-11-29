@@ -9,18 +9,22 @@
 	xdef	GetFile,PutFile,GetTree,PutTree,GetPattern,PutPattern
 	xdef	ProgHook,Ticks,BaseName,RemoteJoin,LocalJoin,UDiv32
 	xdef	CheckBreak,IsPattern,XferStart,Rate,StarPattern,Percent
+	xdef	ProgText,DoneText
 
 	xref	ReadRemoteDir,ReadLocalDir,FreeDir,DirNext,StrCopy,StrLen
+	xref	FmtNum,FmtSize,ErrorMsg
 
 	xref	G
 
 	section	code,code
 
 ;--------------------------------------------------------------------
-; XferStart - the session's progress hook
+; XferStart - the session's progress hook (its user data: this block,
+; for the hooks)
 ;--------------------------------------------------------------------
 XferStart:
 	move.l	g_Sess(a4),a0
+	move.l	a4,vxs_UserData(a0)
 	lea	ProgHook(pc),a1
 	move.l	a1,vxs_ProgressHook(a0)
 	rts
@@ -115,7 +119,7 @@ Finish:	move.l	d2,-(sp)
 ;--------------------------------------------------------------------
 ProgHook:
 	movem.l	d2/a4,-(sp)
-	lea	G,a4
+	move.l	vxs_UserData(a0),a4	; (the window's block or the process's)
 	tst.l	g_ProgFn(a4)
 	beq.s	.x
 	bsr	Ticks
@@ -211,6 +215,110 @@ Percent:
 .x:	movem.l	(sp)+,d2
 	tst.l	d0
 	rts
+
+;--------------------------------------------------------------------
+; ProgText - the transfer under way: "name: 45% of 2.7 MB, 12.3 KB/s"
+; In:  a0 = buffer (STATUS_MAX)
+; Out: d0 = the percent done, -1 if not known
+;--------------------------------------------------------------------
+ProgText:
+	movem.l	d2/a2,-(sp)
+	move.l	a0,a1
+	move.l	g_ProgName(a4),a0
+	moveq	#STATUS_MAX-60-1,d0	; (room for the numbers)
+.n:	move.b	(a0)+,(a1)+
+	dbeq	d0,.n
+	bne.s	.cut
+	subq.l	#1,a1
+.cut:	move.b	#':',(a1)+
+	move.b	#' ',(a1)+
+	move.l	a1,a2
+	bsr	Percent
+	move.l	d0,d2
+	bmi.s	.sz
+	move.l	a2,a0
+	jsr	FmtNum
+	lea	SPctOf(pc),a1
+.c:	move.b	(a1)+,(a0)+
+	bne.s	.c
+	subq.l	#1,a0
+	move.l	g_Sess(a4),a1
+	move.l	vxs_Total(a1),d0
+	jsr	FmtSize
+	bra.s	.rate
+.sz:	move.l	g_Sess(a4),a1
+	move.l	vxs_Bytes(a1),d0
+	move.l	a2,a0
+	jsr	FmtSize
+.rate:	move.b	#',',(a0)+
+	move.b	#' ',(a0)+
+	move.l	a0,a2
+	bsr	Rate
+	move.l	a2,a0
+	jsr	FmtSize
+	move.b	#'/',(a0)+
+	move.b	#'s',(a0)+
+	clr.b	(a0)
+	move.l	d2,d0
+	movem.l	(sp)+,d2/a2
+	rts
+
+SPctOf:	dc.b	"% of ",0
+	even
+
+;--------------------------------------------------------------------
+; DoneText - after a batch: "3 files fetched, 1.2 MB", or "name:
+; the error" when one failed
+; In:  a0 = buffer (STATUS_MAX), a1 = " fetched, " or " sent, "
+; Out: d0 = 1 if all went well
+;--------------------------------------------------------------------
+DoneText:
+	movem.l	a2-a3,-(sp)
+	move.l	a0,a3
+	move.l	a1,a2
+	tst.l	g_Failed(a4)
+	bne.s	.err
+	move.l	a3,a0
+	move.l	g_Files(a4),d0
+	jsr	FmtNum
+	move.l	a0,a1
+	lea	MsgFiles(pc),a0
+	cmp.l	#1,g_Files(a4)
+	bne.s	.p
+	lea	MsgFile(pc),a0
+.p:	jsr	StrCopy
+	move.l	a2,a0
+	jsr	StrCopy
+	move.l	a1,a0
+	move.l	g_BatchBytes(a4),d0
+	jsr	FmtSize
+	moveq	#1,d0
+	bra.s	.x
+.err:	move.l	g_ProgName(a4),a0	; "name: the error"
+	move.l	a3,a1
+	moveq	#STATUS_MAX-100-1,d0	; (room for the error)
+.n:	move.b	(a0)+,(a1)+
+	dbeq	d0,.n
+	bne.s	.cut
+	subq.l	#1,a1
+.cut:	move.b	#':',(a1)+
+	move.b	#' ',(a1)+
+	move.l	a1,a2
+	lea	g_Tmp(a4),a0		; (a reply can be long: what fits)
+	jsr	ErrorMsg
+	lea	g_Tmp(a4),a0
+	moveq	#100-4,d0
+.e:	move.b	(a0)+,(a2)+
+	dbeq	d0,.e
+	beq.s	.t
+	clr.b	(a2)
+.t:	moveq	#0,d0
+.x:	movem.l	(sp)+,a2-a3
+	rts
+
+MsgFiles:	dc.b	" files",0
+MsgFile:	dc.b	" file",0
+	even
 
 ;--------------------------------------------------------------------
 ; UDiv32 - d0 / d1 (unsigned, 32 bits).  Out: d0 = quotient, d1 = rest

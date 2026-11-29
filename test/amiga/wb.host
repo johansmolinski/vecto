@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Host side of wb.script: quit the first run; the Workbench run fetches
-a file with the settings of its tool types, then quits."""
+a file with the settings of its tool types; quitting while a file
+comes slowly asks first (Cancel: it goes on; Quit: stopped, all the
+memory given back)."""
 import os
 import sys
 import time
@@ -31,9 +33,31 @@ try:
     a.key("Down", 2)                 # util/, game.lha
     wait_log(log, "sel game.lha")
     a.key("Return")
-    wait_log(log, "status 1 file fetched")
+    wait_log(log, "xfer 1 file fetched")
     step("fetched game.lha")
+    a.key("Tab")                     # quit while a file comes slowly
+    a.key("amiga+x")
+    a.type("ftp://127.0.0.1:2123/")
+    a.key("Return")
+    wait_log(log, "status 4 entries")
+    a.key("Left")
+    a.key("Down", 4)                 # incoming/ pub/ hello.txt slow.bin
+    wait_log(log, "sel slow.bin")
+    a.key("amiga+g")
+    wait_log(log, "queued slow.bin")
+    time.sleep(3)
+    a.key("amiga+q")                 # asks: Quit|Cancel
+    time.sleep(2)
+    a.key("lamiga+b")                # Cancel: it goes on
+    time.sleep(2)
+    if any(l.startswith("xfer slow.bin") for l in open(log, "rb").read().decode("latin-1").splitlines()):
+        raise AssertionError("slow.bin stopped by Cancel")
+    step("Cancel: slow.bin goes on")
     a.key("amiga+q")
+    time.sleep(2)
+    a.key("lamiga+v")                # Quit: stopped, then quit
+    wait_log(log, "xfer slow.bin: Stopped")
+    step("Quit: slow.bin stopped")
     step("ok")
 except Exception as e:
     step("FAIL " + repr(e))

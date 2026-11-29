@@ -87,9 +87,23 @@ covers the formats.
   68000 for a few thousand entries).
 - The GUI: GadTools gadgets made for the window's size (made again on
   a new size), the screen's font, listviews fed from the blocks, a
-  status line and a progress bar drawn by hand, menus made from a
-  template and the sites. During network work `Busy` enables Stop and
-  sets the busy pointer; the library's signal hook serves the window.
+  transfer line with a progress bar and a status line drawn by hand,
+  menus made from a template and the sites. During network work `Busy`
+  enables Stop and sets the busy pointer; the library's signal hook
+  serves the window.
+- Transfers in the background (`bg.s`): Get and Put queue a job (the
+  site, the remote directory from PWD, the name, the local path) for a
+  process with its own session (sessions belong to their task) and a
+  copy of the global block, so it runs the same `xfer.s` code; the
+  hooks find their block through `vxs_UserData`. The window's block
+  holds the queue, the jobs done and the progress text, which the
+  process changes under Forbid before signalling the window. Ctrl-C to
+  the process stops it. It ends when the queue is empty (QUIT first),
+  in Forbid, so the window can wait for it before quitting.
+- A server that refuses the second connection (a limit per address
+  is common) gets the job back: the window makes it on its own
+  connection (going to the job's directory and back), and makes the
+  site's next transfers there at once.
 
 ## Velox's ftp://
 

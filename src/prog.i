@@ -116,6 +116,29 @@ sd_List		rs.b	LH_SIZE
 		rs.w	1
 SD_SIZEOF	rs.b	0
 
+; a transfer for the transfer process (bg.s): what the window asked for
+JK_GET		equ	0
+JK_PUT		equ	1
+JR_OK		equ	0		; j_Result
+JR_FAILED	equ	1
+JR_NOCONN	equ	2		; no second connection: the window's
+	RSRESET
+j_Next		rs.l	1
+j_Kind		rs.l	1		; JK_
+j_Tree		rs.l	1		; a directory, with all in it
+j_Resume	rs.l	1
+j_VxFlags	rs.l	1		; VXF_ASCII, VXF_ACTIVE
+j_Result	rs.l	1		; JR_
+j_Url		rs.b	VXU_SIZEOF	; the site (host, port, user, password)
+j_RDir		rs.b	PATH_MAX	; the remote directory
+j_Name		rs.b	PATH_MAX	; the entry in it
+j_Local		rs.b	PATH_MAX	; the local file or drawer
+j_Text		rs.b	STATUS_MAX	; the outcome ("1 file fetched, 2 KB")
+J_SIZEOF	rs.b	0
+
+; g_BgEvents
+EV_PROG		equ	1		; g_BgText, g_BgPct are new
+
 ;--------------------------------------------------------------------
 ; The global block
 ;--------------------------------------------------------------------
@@ -183,7 +206,7 @@ g_GadFail	rs.l	1
 g_AskGads	rs.l	1		; AskString's gadgets
 g_Focus		rs.l	1		; the list the keys move in: 0 remote
 g_LogFH		rs.l	1		; LOG=: events (tests)
-g_ProgDraw	rs.l	1		; the status is the progress
+g_BarPct	rs.l	1		; the bar shown (-1 none)
 g_Gads		rs.l	GID_COUNT
 g_Menu		rs.l	1
 g_NewMenus	rs.l	1
@@ -211,6 +234,28 @@ g_RPath		rs.b	PATH_MAX	; the remote directory
 g_Site		rs.b	PATH_MAX	; the address typed
 g_Ask		rs.b	PATH_MAX	; AskString's text
 g_Title		rs.b	STATUS_MAX
+; transfers in the background (bg.s): a process with its own copy of
+; this block and its own session.  The window's block holds the queue;
+; the process reaches it through g_Main, under Forbid.
+g_Main		rs.l	1		; (the process's block) the window's
+g_BgProc	rs.l	1		; the process (1: being started), or 0
+g_BgTask	rs.l	1		; the window's task, signalled
+g_BgMask	rs.l	1		; ... with this signal (0: none)
+g_BgNew		rs.l	1		; the block of the process started
+g_BgHead	rs.l	1		; the jobs waiting
+g_BgQueued	rs.l	1		; ... how many
+g_BgDone	rs.l	1		; jobs finished, for the window
+g_BgEvents	rs.l	1		; EV_
+g_BgPct		rs.l	1		; the progress bar, -1 none
+g_BgFall	rs.l	1		; jobs for the window's own connection
+g_OneConn	rs.l	1		; the site allows one connection
+g_DirtyL	rs.l	1		; the local list to read again
+g_DirtyR	rs.l	1		; the remote list to read again
+g_XferX		rs.l	1		; the transfer line
+g_XferY		rs.l	1
+g_XferW		rs.l	1
+g_XText		rs.b	STATUS_MAX	; its text
+g_BgText	rs.b	STATUS_MAX	; the process's progress text
 g_SIZEOF	rs.b	0
 
 ;--------------------------------------------------------------------
