@@ -37,7 +37,7 @@ to the login directory; a second `/` (or `%2F`) makes one absolute.
 
 | Command line                                          | Does                                   |
 |-------------------------------------------------------|----------------------------------------|
-| `Vectro ftp://aminet.net/pub/aminet/comm/tcp/`         | lists the directory                    |
+| `Vectro ftp://main.aminet.net/comm/tcp/`         | lists the directory                    |
 | `Vectro ftp://host/pub/file.lha`                      | fetches the file into the current drawer |
 | `Vectro ftp://host/pub/file.lha TO=RAM:`              | ... into RAM: (or to the name given)   |
 | `Vectro ftp://host/pub/#?.lha` or `.../*.lha`         | fetches the matching files             |
@@ -67,8 +67,8 @@ wrong directory.
 ```
 1.Work:> Vectro
 Vectro 1.0 - type help for the commands
-Vectro> open aminet.net
-Vectro> cd pub/aminet/comm/tcp
+Vectro> open main.aminet.net
+Vectro> cd comm/tcp
 Vectro> mget vectro#?
 Vectro> quit
 ```

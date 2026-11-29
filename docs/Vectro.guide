@@ -101,10 +101,10 @@ Without a URL or CMD, Vectro starts an interactive @{" session " link Session}.
 
 @{b}Examples@{ub}
 
-  Vectro ftp://aminet.net/pub/aminet/comm/tcp/
+  Vectro ftp://main.aminet.net/comm/tcp/
       list a directory
 
-  Vectro ftp://aminet.net/pub/aminet/comm/tcp/vectro.lha TO=RAM:
+  Vectro ftp://main.aminet.net/comm/tcp/vectro.lha TO=RAM:
       fetch a file into RAM:
 
   Vectro ftp://host/pub/#?.lha

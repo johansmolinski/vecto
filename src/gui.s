@@ -2199,8 +2199,7 @@ MsgChoose:	dc.b	"Choose a drawer",0
 ; DoGet - the remote entry selected into the drawer (a directory with
 ; all in it)
 DoGet:	movem.l	d2/a2,-(sp)
-	move.l	g_Sess(a4),a0
-	tst.l	vxs_Connected(a0)
+	bsr	Online
 	beq.s	.x
 	lea	g_RSide(a4),a0
 	bsr	Selected
@@ -2232,8 +2231,7 @@ DoGet:	movem.l	d2/a2,-(sp)
 
 ; DoPut - the local entry selected to the server's directory
 DoPut:	movem.l	d2/a2,-(sp)
-	move.l	g_Sess(a4),a0
-	tst.l	vxs_Connected(a0)
+	bsr	Online
 	beq.s	.x
 	lea	g_LSide(a4),a0
 	bsr	Selected
@@ -2269,6 +2267,20 @@ DoPut:	movem.l	d2/a2,-(sp)
 MsgSelect:	dc.b	"Select a file or a drawer first",0
 MsgFetched:	dc.b	" fetched, ",0
 MsgSent:	dc.b	" sent, ",0
+	even
+
+; Online - connected?  Else the status says so.  Out: d0 = 1 if so
+Online:	move.l	g_Sess(a4),a0
+	tst.l	vxs_Connected(a0)
+	bne.s	.yes
+	lea	MsgOffline(pc),a0
+	bsr	Status
+	moveq	#0,d0
+	rts
+.yes:	moveq	#1,d0
+	rts
+
+MsgOffline:	dc.b	"Not connected: type an address and press Return",0
 	even
 
 ; Quit - the close box was used during a transfer: quit now
@@ -2311,8 +2323,7 @@ MsgFile:	dc.b	" file",0
 ; DoDelete - the remote entry selected, after asking
 DoDelete:
 	movem.l	a2,-(sp)
-	move.l	g_Sess(a4),a0
-	tst.l	vxs_Connected(a0)
+	bsr	Online
 	beq.s	.x
 	lea	g_RSide(a4),a0
 	bsr	Selected
@@ -2344,8 +2355,7 @@ SDelCancel:	dc.b	"Delete|Cancel",0
 
 ; DoMkdir - a new directory, its name asked
 DoMkdir:
-	move.l	g_Sess(a4),a0
-	tst.l	vxs_Connected(a0)
+	bsr	Online
 	beq.s	.x
 	clr.b	g_Ask(a4)
 	lea	MsgNewDir(pc),a0
@@ -2364,8 +2374,7 @@ MsgNewDir:	dc.b	"New directory",0
 ; DoRename - the remote entry selected, its new name asked
 DoRename:
 	movem.l	a2,-(sp)
-	move.l	g_Sess(a4),a0
-	tst.l	vxs_Connected(a0)
+	bsr	Online
 	beq.s	.x
 	lea	g_RSide(a4),a0
 	bsr	Selected
