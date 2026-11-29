@@ -15,9 +15,10 @@ def data(n, k=7):
     return bytes((i * k + 13) % 251 for i in range(n))
 
 
-for path, want in ((os.path.join(d, "game.lha"), data(1234, 5)),
-                   (os.path.join(d, "util", "arc.lha"), data(5000, 3)),
-                   (os.path.join(d, "util", "README"), b"util readme\n"),
+g = os.path.join(d, "gui")
+for path, want in ((os.path.join(g, "game.lha"), data(1234, 5)),
+                   (os.path.join(g, "util", "arc.lha"), data(5000, 3)),
+                   (os.path.join(g, "util", "README"), b"util readme\n"),
                    (os.path.join(root, "pub", "game.lha"), data(1234, 5))):
     if not os.path.exists(path) or open(path, "rb").read() != want:
         print("wrong or missing:", path)

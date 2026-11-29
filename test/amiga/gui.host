@@ -41,7 +41,7 @@ try:
     a.key("BackSpace")
     wait_log(log, "rpath /pub", 2)
     step("back in /pub")
-    a.key("Right")                   # the drawer: util/, game.lha ...
+    a.key("Right")                   # the drawer: util/, game.lha
     a.key("Down", 2)
     wait_log(log, "sel game.lha", 2)
     a.key("amiga+p")
