@@ -145,7 +145,7 @@ GfxName:	dc.b	"graphics.library",0
 GtName:		dc.b	"gadtools.library",0
 AslName:	dc.b	"asl.library",0
 IconName:	dc.b	"icon.library",0
-MsgNoLib:	dc.b	"Vecto needs vecto.library 1.",10
+MsgNoLib:	dc.b	"Vecto needs vecto.library.",10
 		dc.b	"Copy it from Vecto/Libs to LIBS:.",0
 MsgNoTcp:	dc.b	"Vecto needs a TCP/IP stack",10
 		dc.b	"(bsdsocket.library: Roadshow, AmiTCP, Miami).",0

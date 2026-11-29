@@ -34,7 +34,7 @@ VECTO_PROG_I	SET	1
 	include	"vecto.i"
 
 VERSION_STR	MACRO
-	dc.b	"1.0"
+	dc.b	"0.1.0"
 	ENDM
 VERSION_DATE	MACRO
 	dc.b	"29.11.2026"

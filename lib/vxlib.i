@@ -23,10 +23,10 @@ VXLIB_I	SET	1
 	include	"lvo_bsdsocket.i"
 	include	"vecto.i"
 
-VX_VERSION	equ	1
-VX_REVISION	equ	0
+VX_VERSION	equ	0
+VX_REVISION	equ	1
 VERSION_STR	MACRO
-	dc.b	"1.0"
+	dc.b	"0.1.0"
 	ENDM
 VERSION_DATE	MACRO
 	dc.b	"29.11.2026"

@@ -105,7 +105,7 @@ CliMain:
 	movem.l	(sp)+,d2-d3/a2
 	rts
 
-MsgNoLib:	dc.b	"Vecto: vecto.library 1 is needed (copy it from "
+MsgNoLib:	dc.b	"Vecto: vecto.library is needed (copy it from "
 		dc.b	"Vecto/Libs to LIBS:)",10,0
 MsgNoTcp:	dc.b	"Vecto: no TCP/IP stack (bsdsocket.library)",10,0
 	even
