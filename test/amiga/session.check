@@ -62,7 +62,7 @@ rc("files", 0)
 same(os.path.join(d, "files", "game.lha"), data(1234, 5))
 same(os.path.join(d, "files", "tool.lha"), data(20000, 11))
 rc("putall", 0)
-same(os.path.join(root, "incoming", "updir", "sub", "two.txt"), b"two\n")
+same(os.path.join(root, "pub", "empty", "updir", "sub", "two.txt"), b"two\n")
 rc("typea", 0)
 if "TYPE A" not in open(os.path.join(d, "..", "ftp2121.log")).read():
     fail.append("typea: no TYPE A")

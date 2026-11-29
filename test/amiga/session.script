@@ -9,7 +9,7 @@ Echo >>VECTRO:r/session.txt "script2 rc=$RC"
 MakeDir VECTRO:r/files
 VECTRO:Vectro ftp://127.0.0.1:2121/pub/aminet game.lha tool.lha TO=VECTRO:r/files >VECTRO:r/s-files.out
 Echo >>VECTRO:r/session.txt "files rc=$RC"
-VECTRO:Vectro ftp://127.0.0.1:2121/incoming/ PUT ALL VECTRO:t/updir >VECTRO:r/s-putall.out
+VECTRO:Vectro ftp://127.0.0.1:2121/pub/empty/ PUT ALL VECTRO:t/updir >VECTRO:r/s-putall.out
 Echo >>VECTRO:r/session.txt "putall rc=$RC"
 VECTRO:Vectro ftp://127.0.0.1:2121/pub/readme.txt;type=a TO=VECTRO:r/typea.txt >VECTRO:r/s-typea.out
 Echo >>VECTRO:r/session.txt "typea rc=$RC"
