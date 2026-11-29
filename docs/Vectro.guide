@@ -1,0 +1,304 @@
+@database Vectro.guide
+@$VER: Vectro.guide %VERSION% (%DATE%)
+@author Johan Smolinski
+@(c) 2026 Johan Smolinski
+@wordwrap
+
+@node Main "Vectro %VERSION%"
+
+@{b}Vectro %VERSION%@{ub}
+An FTP client for AmigaOS, written in 68k assembly.
+
+   @{" Introduction       " link Intro}   What Vectro is
+   @{" Requirements       " link Requirements}   What it needs
+   @{" Installing         " link Installing}   Where it goes
+
+   @{" The Shell command  " link Shell}   One command line, one job
+   @{" Examples           " link Examples}   Fetching, sending, mirroring
+   @{" The session        " link Session}   Commands, as in the classic ftp
+   @{" The window         " link Window}   Vectro on Workbench
+   @{" Keys               " link Keys}   The window from the keyboard
+   @{" Settings           " link Settings}   Tool types, variables, sites
+
+   @{" Addresses          " link Addresses}   ftp://user:password@host:port/path
+   @{" Servers            " link Servers}   What Vectro copes with
+   @{" vectro.library     " link Library}   The engine, for other programs
+
+   @{" License            " link License}   GNU General Public License 3
+   @{" Author             " link Author}   Source, contact
+
+@endnode
+
+@node Intro "Introduction"
+
+@{b}Introduction@{ub}
+
+Vectro fetches and sends files over FTP. It is three things in one small program:
+
+  - a Shell command that does one job a command line: fetch a file or the files matching a pattern, send files, mirror a directory with all in it, list a directory;
+  - an interactive session with the commands of the classic ftp (open, cd, ls, get, mget, put, mput...), which also runs scripts;
+  - a Workbench program: a window with the server's files on the left and a local drawer on the right.
+
+All of it is written in 68k assembly. The FTP engine is a shared library, vectro.library, which the web browser Velox uses for its ftp:// pages too.
+
+@endnode
+
+@node Requirements "Requirements"
+
+@{b}Requirements@{ub}
+
+  - A 68000 or better
+  - Kickstart 2.04 or newer (developed and tested on 3.1)
+  - A TCP/IP stack with bsdsocket.library: Roadshow, AmiTCP, Miami...
+
+@endnode
+
+@node Installing "Installing"
+
+@{b}Installing@{ub}
+
+Copy the Vectro drawer anywhere. Vectro finds vectro.library in its Libs drawer, so it works from there at once.
+
+To use ftp:// in Velox, copy Libs/vectro.library to LIBS:.
+
+@endnode
+
+@node Shell "The Shell command"
+
+@{b}The Shell command@{ub}
+
+  Vectro [URL] [FILES...] [TO=drawer|file] [PUT] [LS] [ALL] [RESUME]
+         [ASCII] [ACTIVE] [QUIET] [VERBOSE] [USER=name] [PASSWORD=pw]
+         [CMD="command; command"] [GUI] [LOG=file]
+
+  URL       the server, and what to fetch or list (see @{" Addresses " link Addresses})
+  FILES     the files to fetch from the URL's directory; with PUT, the local files to send (patterns allowed)
+  TO        where fetched files go: a drawer, or a file name for one file (the current drawer if not given)
+  PUT       send FILES to the URL (a directory, or the remote name for one file)
+  LS        list the URL's directory
+  ALL       directories with all in them (fetching or sending)
+  RESUME    go on with files transferred in part
+  ASCII     text: line ends converted (else binary)
+  ACTIVE    PORT connections (else passive)
+  QUIET     no progress, nothing but errors
+  VERBOSE   all the server's replies
+  USER, PASSWORD   the login (else from the URL, else anonymous)
+  CMD       session commands, separated by ";" (see @{" The session " link Session})
+  GUI       the window, from the Shell
+  LOG       the window's events into a file (for tests)
+
+What happens with a URL alone: a directory (ending with /) is listed, with ALL fetched with all in it; a file is fetched; a pattern (#?, *) fetches the files matching. A name without its / that is a directory is listed too.
+
+On a console, a transfer shows a progress line that ends with the size and the speed. Ctrl-C stops the transfer under way and the rest of the batch.
+
+Return codes: 0 all went well; 10 something failed (a file of a batch, a command, a login); 20 Vectro could not run (no vectro.library, no TCP/IP stack).
+
+Without a URL or CMD, Vectro starts an interactive @{" session " link Session}.
+
+@endnode
+
+@node Examples "Examples"
+
+@{b}Examples@{ub}
+
+  Vectro ftp://aminet.net/pub/aminet/comm/tcp/
+      list a directory
+
+  Vectro ftp://aminet.net/pub/aminet/comm/tcp/vectro.lha TO=RAM:
+      fetch a file into RAM:
+
+  Vectro ftp://host/pub/#?.lha
+      fetch all the .lha files (* works as well as #?)
+
+  Vectro ftp://host/pub/ a.lha b.readme TO=Work:New
+      fetch two files from a directory
+
+  Vectro ftp://host/pub/project/ ALL TO=Work:
+      fetch a directory and all in it (Work:project)
+
+  Vectro ftp://me@host/incoming/ PUT Work:new/#?.lha
+      send files (the password is asked for)
+
+  Vectro ftp://host/www/ PUT ALL Work:site
+      send a drawer and all in it
+
+  Vectro ftp://host/big.iso RESUME
+      go on with a file fetched in part
+
+  Vectro ftp://host/ CMD="cd pub; mkdir new; cd new; put Work:x.lha"
+      session commands, then quit; the first failure stops them
+
+  Vectro <S:upload.ftp
+      the session commands in a file
+
+@endnode
+
+@node Session "The session"
+
+@{b}The session@{ub}
+
+Started without a URL, Vectro reads commands: typed after its prompt, or from a file (Vectro <file) or CMD=. Commands that do not come from the keyboard stop at the first failure, with return code 10: "cd x; delete y" never deletes in the wrong directory.
+
+  open HOST [PORT], open URL   connect; anonymous unless the URL has a user
+  user NAME [PASSWORD]         log in as NAME (the password is asked for)
+  close, quit (bye, exit)      disconnect; leave Vectro
+
+  ls [PATH], dir               list a directory (long)
+  nls [PATH]                   the names only
+  cd DIR, cdup (..), pwd       the remote directory
+  lcd [DRAWER]                 change or show the local drawer
+  lls [DRAWER]                 list the local drawer
+
+  get FILE [LOCAL]             fetch a file (a pattern: all matching)
+  reget FILE [LOCAL]           go on with a file fetched in part
+  mget PATTERN...              fetch the files matching (#? or *)
+  mirror DIR [DRAWER]          fetch a directory and all in it
+  put FILE [REMOTE]            send a file (a pattern: all matching)
+  reput FILE [REMOTE]          go on with a file sent in part
+  mput PATTERN...              send the files matching
+  putdir DRAWER [DIR]          send a drawer and all in it
+
+  delete FILE (del, rm)        remove a file
+  mkdir DIR, rmdir DIR         make, remove a directory
+  rename FROM TO               rename
+  size FILE                    the size of a file
+
+  binary (bin), ascii          the transfer type
+  passive, active              PASV or PORT data connections
+  verbose                      show all the server's replies, or not
+  quote LINE                   send a raw command
+  site ARGS                    send a SITE command
+  status                       the connection and the settings
+  !COMMAND                     run a Shell command
+  help (?)                     the commands
+
+Names with blanks go in quotes: get "read me.txt". Batches (mget, mput, mirror, putdir) end with how many files and bytes went.
+
+@endnode
+
+@node Window "The window"
+
+@{b}The window@{ub}
+
+Start Vectro from its icon, or with GUI from the Shell. The window opens on the Workbench screen (or the PUBSCREEN tool type's) in its font, and can have any size.
+
+At the top is the address: type one and press Return, or click Connect. Below it, the remote directory and the local drawer: type a path into either and press Return to go there.
+
+The lists show the server's files on the left and the drawer's on the right, drawers first, with their sizes. A click selects; a double click enters a directory, or transfers a file to the other side.
+
+  Parent    the directory above
+  Get       fetch the entry selected (a directory with all in it)
+  Delete    remove it (asks first)
+  MkDir     make a directory (asks for its name)
+  Rename    rename the entry selected
+  Parent    the drawer above
+  Put       send the entry selected (a drawer with all in it)
+  Drawer    choose a drawer in a requester
+  Reload    read the drawer again
+
+During a transfer the status line shows the file, how far it is and its speed, and the bar fills. Stop (or Esc) stops it. The window can be moved, resized and redrawn meanwhile.
+
+Menus: Project (Connect, Disconnect, Reload, About, Quit), Transfer (Get, Put, Resume files, ASCII, Active mode), Sites (Add this site, then the sites).
+
+@endnode
+
+@node Keys "Keys"
+
+@{b}Keys@{ub}
+
+  Cursor up, down      select in the list
+  Cursor left, right   the remote list, the local list
+  Return               open: enter a directory, transfer a file
+  Backspace            the directory above
+  Del                  delete the remote entry selected
+  Tab                  the address
+  Esc                  stop the transfer
+
+  Amiga-O  connect          Amiga-D  disconnect
+  Amiga-G  get              Amiga-P  put
+  Amiga-R  reload           Amiga-A  add this site
+  Amiga-Q  quit
+
+@endnode
+
+@node Settings "Settings"
+
+@{b}Settings@{ub}
+
+Tool types of the icon:
+
+  URL=ftp://host/path   connect to it at once
+  DRAWER=Work:Download  the local drawer
+  PUBSCREEN=name        the public screen to open on
+
+Variables (Vectro keeps them):
+
+  Vectro/Drawer   the local drawer at the end
+  Vectro/Site     the address typed last (shown, not connected)
+  Vectro/Sites    the Sites menu: an address a line. Edit ENVARC:Vectro/Sites with any editor to change or remove sites.
+
+@endnode
+
+@node Addresses "Addresses"
+
+@{b}Addresses@{ub}
+
+  ftp://user:password@host:port/path;type=a
+
+All but the host may be left out, and so may ftp://. Without a user, the login is anonymous. A user without a password is asked for it.
+
+The path is relative to the directory the login starts in, as RFC 1738 says. A second / (ftp://host//etc) or %2F makes it absolute. Characters may be written as %XX (a blank as %20, @ in a password as %40). A # is part of the path: Amiga patterns begin with it.
+
+;type=a makes a transfer ASCII, ;type=i binary.
+
+@endnode
+
+@node Servers "Servers"
+
+@{b}Servers@{ub}
+
+Vectro asks a server what it can do (FEAT) and uses the best it offers:
+
+  - listings from MLSD (exact), else LIST in the Unix style (with or without a group, dates with or without a year, ISO dates, links) or the DOS/IIS style;
+  - SIZE for the progress, MDTM for the files' dates, REST for resuming;
+  - passive connections to the control connection's address (servers behind NAT routers often give a wrong one); a server that refuses PASV gets EPSV.
+
+Active mode (PORT) is there for servers that need it; behind a NAT router it does not work.
+
+@endnode
+
+@node Library "vectro.library"
+
+@{b}vectro.library@{ub}
+
+The FTP engine, for any program. Libs/vectro.i (in the archive's Libs drawer, and in the source) documents its functions and structures:
+
+  VxNewSession, VxFreeSession, VxConnect, VxLogin, VxQuit
+  VxCommand (any command, its reply), VxPwd, VxSize, VxTime
+  VxList (lines, names, or parsed entries), VxRetr, VxStor (hooks)
+  VxGetFile, VxPutFile (local files, resuming, ASCII)
+  VxParseLine, VxParseUrl, VxErrorText
+
+A program can let the library wait (WaitSelect with its signals and a hook for them), or wait itself (a hook): Velox waits in its loader, so its window answers during FTP transfers.
+
+@endnode
+
+@node License "License"
+
+@{b}License@{ub}
+
+Copyright (C) 2026 Johan Smolinski
+
+Vectro is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3, as published by the Free Software Foundation.
+
+Vectro is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the file LICENSE) for more details.
+
+@endnode
+
+@node Author "Author"
+
+@{b}Author@{ub}
+
+Vectro is written by Johan Smolinski. It is part of the Amiget family of Amiga software, with the web browser Velox.
+
+@endnode

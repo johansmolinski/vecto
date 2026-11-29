@@ -271,7 +271,18 @@ OneShot:
 	move.l	d0,a0
 	bsr	RunCmds
 	bra	.x
-.nc:	lea	g_Url+vxu_Path(a4),a2	; a2 = the path
+.nc:	move.l	g_Sess(a4),a0		; ;type=a, ;type=i
+	move.l	g_Url+vxu_Type(a4),d0
+	cmp.b	#'a',d0
+	bne.s	.ti
+	bset	#VXB_ASCII,vxs_Flags+3(a0)
+.ti:	cmp.b	#'i',d0
+	bne.s	.td
+	bclr	#VXB_ASCII,vxs_Flags+3(a0)
+.td:	cmp.b	#'d',d0			; ;type=d: a directory, listed
+	bne.s	.tn
+	move.l	#1,g_Args+ARG_LIST(a4)
+.tn:	lea	g_Url+vxu_Path(a4),a2	; a2 = the path
 	tst.l	g_Args+ARG_PUT(a4)
 	bne	.put
 	tst.l	g_Args+ARG_LIST(a4)
