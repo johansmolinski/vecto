@@ -14,12 +14,18 @@
 #   2121  a modern server (FEAT, MLSD, SIZE, MDTM, REST, EPSV)
 #   2122  an old one: DOS-style LIST, no FEAT, PASV refused
 #   2123  a slow one (20 KB/s), for progress and stopping
+# MODEL=A600 runs the tests on a 68000 (Vectro is 68000 code), with the
+# A600's Kickstart 3.1 (AMIGA_DIR/a600.rom).
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 VELOX=$(cd "${VELOX:-$ROOT/../velox}" && pwd)
 AMIGA_DIR=${AMIGA_DIR:-$HOME/amiga}
-ROM=$AMIGA_DIR/a1200.rom
+MODEL=${MODEL:-A1200/020}
+case "$MODEL" in
+	A600)	ROM=$AMIGA_DIR/a600.rom ;;
+	*)	ROM=$AMIGA_DIR/a1200.rom ;;
+esac
 SYS=$ROOT/build/Workbench3.1
 B=$ROOT/build
 AUTO=0
@@ -72,7 +78,7 @@ mkdir -p "$B/fs-uae"
 cat >"$B/vectro.fs-uae" <<EOT
 [fs-uae]
 base_dir = $B/fs-uae
-amiga_model = A1200/020
+amiga_model = $MODEL
 kickstart_file = $ROM
 fast_memory = 8192
 hard_drive_0 = $SYS

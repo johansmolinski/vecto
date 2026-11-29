@@ -44,6 +44,9 @@ program) and `vectro.library` (the FTP engine, shared with Velox's
   with keys (Velox's `test/xdrive.py`), `TEST.check` checks. Vectro's
   `LOG=` writes the GUI's events (status lines, paths, selections).
   Velox's emulator tests use port 2121 too: never run both at once.
+  `MODEL=A600` runs them on a 68000 (the A600's Kickstart 3.1, in
+  `~/amiga/a600.rom`): do so after changes that could bring in 68020
+  code. `aminet` (manual) runs against the real main.aminet.net.
 - `vamos` runs Vectro itself (its bsdsocket is a stub): handy to check
   the session's commands without the emulator
   (`printf 'help\nlls\n' | vamos -C 68000 build/Vectro`).

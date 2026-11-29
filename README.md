@@ -14,7 +14,8 @@ a local drawer side by side. The FTP engine is a shared library,
 
 ## What you need
 
-- A 68000 or better, Kickstart 2.04 or newer (tested on 3.1)
+- A 68000 or better, Kickstart 2.04 or newer (tested on 3.1, on an
+  emulated A1200 and A600)
 - A TCP/IP stack with bsdsocket.library (Roadshow, AmiTCP, Miami)
 
 ## Installing

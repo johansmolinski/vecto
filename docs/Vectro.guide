@@ -48,7 +48,7 @@ All of it is written in 68k assembly. The FTP engine is a shared library, vectro
 @{b}Requirements@{ub}
 
   - A 68000 or better
-  - Kickstart 2.04 or newer (developed and tested on 3.1)
+  - Kickstart 2.04 or newer (developed and tested on 3.1, on an A1200 and an A600 in an emulator)
   - A TCP/IP stack with bsdsocket.library: Roadshow, AmiTCP, Miami...
 
 @endnode
