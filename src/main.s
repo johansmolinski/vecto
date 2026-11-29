@@ -151,7 +151,7 @@ LibNames:	VECTRONAME
 DosName:	dc.b	"dos.library",0
 ProgName:	dc.b	"Vectro",0
 Template:	dc.b	"URL,FILES/M,TO/K,PUT/S,LS=LIST/S,ALL/S,RESUME/S,ASCII/S,"
-		dc.b	"ACTIVE/S,QUIET/S,VERBOSE/S,USER/K,PASSWORD/K,CMD/K,GUI/S",0
+		dc.b	"ACTIVE/S,QUIET/S,VERBOSE/S,USER/K,PASSWORD/K,CMD/K,GUI/S,LOG/K",0
 	even
 
 	section	bss,bss

@@ -10,7 +10,7 @@
 	xref	OpenVectroLib,PutStr,PutChar,PutNum,PutNL,FlushOut,PutSize
 	xref	PutError,FmtSize,StrCopy,PutPad,StrICmp
 	xref	GetFile,PutFile,GetTree,PutTree,GetPattern,PutPattern
-	xref	BaseName,RemoteJoin,LocalJoin,UDiv32,IsPattern,XferStart,Rate
+	xref	BaseName,RemoteJoin,LocalJoin,IsPattern,XferStart,Rate,Percent
 	xref	ReadLocalDir,FreeDir,DirIndex,CheckBreak
 
 CSI	equ	-101		; $9b (a byte for moveq)
@@ -599,27 +599,8 @@ ProgLine:
 	tst.l	d3			; done: the size only
 	bne.s	.size
 	move.l	vs_Total(a3),d2
-	ble.s	.size
-	move.l	vs_Bytes(a3),d0		; the share done
-	cmp.l	d2,d0
-	bhs.s	.full
-	move.l	d2,d1
-	cmp.l	#$1000000,d2
-	blo.s	.mul
-	lsr.l	#7,d0			; (16 MB and more: in 128 bytes)
-	lsr.l	#7,d1
-.mul:	move.l	d1,-(sp)
-	move.l	d0,d1			; * 100
-	lsl.l	#2,d0
-	add.l	d1,d0
-	lsl.l	#2,d0
-	move.l	d0,d1
-	lsl.l	#2,d0
-	add.l	d1,d0
-	move.l	(sp)+,d1
-	jsr	UDiv32
-	bra.s	.pct
-.full:	moveq	#100,d0
+	jsr	Percent
+	bmi.s	.size
 .pct:	jsr	PutNum
 	lea	SPct(pc),a0
 	jsr	PutStr

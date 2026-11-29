@@ -50,7 +50,7 @@ rm -rf "$B/ftproot"
 cp -r "$ROOT/test/ftproot" "$B/ftproot"
 python3 "$ROOT/test/mkroot.py" "$B/ftproot"
 
-rm -rf "$B/r" "$B/t" "$B/autotest" "$B/alldone" "$B/screenshot.png"
+rm -rf "$B/r" "$B/t" "$B/autotest" "$B/alldone" "$B/screenshot.png" "$B"/ftp21*.log
 if [ $AUTO = 1 ]; then
 	mkdir -p "$B/r" "$B/t"
 	{

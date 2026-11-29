@@ -1,0 +1,7 @@
+; gui: the window, driven with keys (test/amiga/gui.host)
+Echo >VECTRO:r/gui.txt "gui"
+SetEnv Vectro/Drawer VECTRO:r
+Echo >VECTRO:r/gui.start ""
+VECTRO:Vectro GUI ftp://127.0.0.1:2121/pub/ LOG=VECTRO:r/gui.log
+Echo >>VECTRO:r/gui.txt "exit rc=$RC"
+Echo >>VECTRO:r/gui.txt "done"

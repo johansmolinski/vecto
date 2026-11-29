@@ -8,7 +8,7 @@
 
 	xdef	GetFile,PutFile,GetTree,PutTree,GetPattern,PutPattern
 	xdef	ProgHook,Ticks,BaseName,RemoteJoin,LocalJoin,UDiv32
-	xdef	CheckBreak,IsPattern,XferStart,Rate,StarPattern
+	xdef	CheckBreak,IsPattern,XferStart,Rate,StarPattern,Percent
 
 	xref	ReadRemoteDir,ReadLocalDir,FreeDir,DirNext,StrCopy,StrLen
 
@@ -178,6 +178,38 @@ Rate:	movem.l	d2-d3,-(sp)
 	bra.s	.x
 .zero:	moveq	#0,d0
 .x:	movem.l	(sp)+,d2-d3
+	rts
+
+;--------------------------------------------------------------------
+; Percent - the share of the transfer under way done
+; Out: d0 = 0-100, -1 if its size is not known
+;--------------------------------------------------------------------
+Percent:
+	move.l	d2,-(sp)
+	move.l	g_Sess(a4),a0
+	move.l	vs_Total(a0),d1
+	ble.s	.unk
+	move.l	vs_Bytes(a0),d0
+	cmp.l	d1,d0
+	bhs.s	.full
+	cmp.l	#$1000000,d1
+	blo.s	.mul
+	lsr.l	#7,d0			; (16 MB and more: in 128 bytes)
+	lsr.l	#7,d1
+.mul:	move.l	d0,d2			; * 100
+	lsl.l	#2,d0
+	add.l	d2,d0
+	lsl.l	#2,d0
+	move.l	d0,d2
+	lsl.l	#2,d0
+	add.l	d2,d0
+	bsr.s	UDiv32
+	bra.s	.x
+.full:	moveq	#100,d0
+	bra.s	.x
+.unk:	moveq	#-1,d0
+.x:	movem.l	(sp)+,d2
+	tst.l	d0
 	rts
 
 ;--------------------------------------------------------------------

@@ -80,7 +80,41 @@ ARG_USER	rs.l	1
 ARG_PASSWORD	rs.l	1
 ARG_CMD		rs.l	1
 ARG_GUI		rs.l	1
+ARG_LOG		rs.l	1
 ARG_COUNT	rs.b	0
+
+; the GUI's gadgets
+GID_URL		equ	0
+GID_CONNECT	equ	1
+GID_RPATH	equ	2
+GID_LPATH	equ	3
+GID_RLIST	equ	4
+GID_LLIST	equ	5
+GID_RPARENT	equ	6
+GID_GET		equ	7
+GID_DELETE	equ	8
+GID_MKDIR	equ	9
+GID_RENAME	equ	10
+GID_LPARENT	equ	11
+GID_PUT		equ	12
+GID_DRAWER	equ	13
+GID_RELOAD	equ	14
+GID_STOP	equ	15
+GID_COUNT	equ	16
+SITES_MAX	equ	20
+
+; a list in the GUI (remote, local)
+	RSRESET
+sd_Dir		rs.l	1		; the directory read (dir.s)
+sd_Index	rs.l	1		; its records, as listed
+sd_Nodes	rs.l	1		; the list's nodes
+sd_Sel		rs.l	1		; selected, -1 none
+sd_Secs		rs.l	1		; the last click
+sd_Micros	rs.l	1
+sd_Gad		rs.l	1		; GID_RLIST or GID_LLIST
+sd_List		rs.b	LH_SIZE
+		rs.w	1
+SD_SIZEOF	rs.b	0
 
 ;--------------------------------------------------------------------
 ; The global block
@@ -139,39 +173,44 @@ g_OutBuf	rs.b	OUT_SIZE
 ; the GUI (gui.s)
 g_Screen	rs.l	1
 g_VisualInfo	rs.l	1
+g_DrawInfo	rs.l	1
+g_Pens		rs.l	1		; its pens
 g_Window	rs.l	1
 g_WinSig	rs.l	1
 g_GadList	rs.l	1
+g_LastGad	rs.l	1
+g_GadFail	rs.l	1
+g_AskGads	rs.l	1		; AskString's gadgets
+g_Focus		rs.l	1		; the list the keys move in: 0 remote
+g_LogFH		rs.l	1		; LOG=: events (tests)
+g_ProgDraw	rs.l	1		; the status is the progress
+g_Gads		rs.l	GID_COUNT
 g_Menu		rs.l	1
+g_NewMenus	rs.l	1
 g_Font		rs.l	1		; the screen's TextAttr
-g_FontH		rs.l	1
-g_FontW		rs.l	1
-g_GUrl		rs.l	1		; gadgets
-g_GRemote	rs.l	1
-g_GLocal	rs.l	1
-g_GLPath	rs.l	1
-g_GRPath	rs.l	1
-g_GButtons	rs.l	12
-g_RList		rs.b	LH_SIZE		; the listviews' lists
-g_LList		rs.b	LH_SIZE
-g_RNodes	rs.l	1		; their nodes (one block each)
-g_LNodes	rs.l	1
-g_RDir		rs.l	1		; the remote directory read
-g_LDir		rs.l	1		; the local one
-g_RSel		rs.l	1		; selected (-1 none)
-g_LSel		rs.l	1
-g_RClick	rs.l	2		; the last click: seconds, micros
-g_LClick	rs.l	2
-g_StatusY	rs.l	1		; the status line's place
+g_FontY		rs.l	1
+g_FontX		rs.l	1
+g_Baseline	rs.l	1
+g_StatX		rs.l	1		; the status line
+g_StatY		rs.l	1
+g_StatW		rs.l	1
 g_BarX		rs.l	1		; the progress bar
-g_BarW		rs.l	1
 g_BarY		rs.l	1
+g_BarW		rs.l	1
 g_BarH		rs.l	1
 g_Stop		rs.l	1		; Stop pressed during a transfer
-g_Busy		rs.l	1		; a transfer runs
-g_LPath		rs.b	PATH_MAX	; the local directory
+g_Busy		rs.l	1		; a transfer or listing runs
+g_Sites		rs.l	1		; the sites' text (AllocVec)
+g_SiteN		rs.l	1
+g_SiteUrl	rs.l	SITES_MAX
+g_RSide		rs.b	SD_SIZEOF	; the remote list
+g_LSide		rs.b	SD_SIZEOF	; the local list
+g_NewGad	rs.b	gng_SIZEOF
+g_LPath		rs.b	PATH_MAX	; the local drawer
 g_RPath		rs.b	PATH_MAX	; the remote directory
 g_Site		rs.b	PATH_MAX	; the address typed
+g_Ask		rs.b	PATH_MAX	; AskString's text
+g_Title		rs.b	STATUS_MAX
 g_SIZEOF	rs.b	0
 
 ;--------------------------------------------------------------------
