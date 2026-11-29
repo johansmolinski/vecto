@@ -16,7 +16,7 @@
 ;--------------------------------------------------------------------
 ; ReadRemoteDir - a remote directory into a block
 ; In:  a0 = path or 0 (the current directory)
-; Out: d0 = the block or 0 (the session's vs_Error)
+; Out: d0 = the block or 0 (the session's vxs_Error)
 ;--------------------------------------------------------------------
 ReadRemoteDir:
 	move.l	a2,-(sp)
@@ -43,10 +43,10 @@ ReadRemoteDir:
 DirHook:
 	movem.l	d2/a4,-(sp)
 	lea	G,a4
-	move.l	ve_Name(a1),a0
-	move.l	ve_Size(a1),d0
-	move.l	ve_Date(a1),d1
-	move.l	ve_Type(a1),d2
+	move.l	vxe_Name(a1),a0
+	move.l	vxe_Size(a1),d0
+	move.l	vxe_Date(a1),d1
+	move.l	vxe_Type(a1),d2
 	bsr.s	DirAdd
 	movem.l	(sp)+,d2/a4
 	rts
@@ -172,10 +172,10 @@ ReadLocalDir:
 	DOS	ExNext
 	tst.l	d0
 	beq.s	.done
-	moveq	#VE_FILE,d2
+	moveq	#VXE_FILE,d2
 	tst.l	fib_DirEntryType(a2)
 	bmi.s	.f
-	moveq	#VE_DIR,d2
+	moveq	#VXE_DIR,d2
 .f:	move.l	fib_DateStamp(a2),d1		; the date in seconds
 	mulu.w	#675,d1
 	lsl.l	#7,d1
@@ -280,9 +280,9 @@ DirIndex:
 Compare:
 	moveq	#0,d0			; drawers (and links) first
 	moveq	#0,d1
-	cmp.b	#VE_FILE,dr_Type(a0)
+	cmp.b	#VXE_FILE,dr_Type(a0)
 	seq	d0
-	cmp.b	#VE_FILE,dr_Type(a1)
+	cmp.b	#VXE_FILE,dr_Type(a1)
 	seq	d1
 	sub.b	d1,d0
 	beq.s	.name

@@ -22,7 +22,7 @@
 XferStart:
 	move.l	g_Sess(a4),a0
 	lea	ProgHook(pc),a1
-	move.l	a1,vs_ProgressHook(a0)
+	move.l	a1,vxs_ProgressHook(a0)
 	rts
 
 ;--------------------------------------------------------------------
@@ -86,12 +86,12 @@ Finish:	move.l	d2,-(sp)
 	tst.l	d2
 	bne.s	.ok
 	addq.l	#1,g_Failed(a4)
-	cmp.l	#VXERR_ABORT,vs_Error(a0)	; stopped: the rest too
+	cmp.l	#VXERR_ABORT,vxs_Error(a0)	; stopped: the rest too
 	bne.s	.ok
 	moveq	#1,d0
 	move.l	d0,g_Break(a4)
-.ok:	move.l	vs_Bytes(a0),d0
-	sub.l	vs_Offset(a0),d0
+.ok:	move.l	vxs_Bytes(a0),d0
+	sub.l	vxs_Offset(a0),d0
 	add.l	d0,g_BatchBytes(a4)
 	move.l	g_ProgFn(a4),d0
 	beq.s	.x
@@ -152,8 +152,8 @@ Rate:	movem.l	d2-d3,-(sp)
 .t:	move.l	d0,d3			; ticks
 	beq.s	.zero
 	move.l	g_Sess(a4),a0
-	move.l	vs_Bytes(a0),d0
-	sub.l	vs_Offset(a0),d0
+	move.l	vxs_Bytes(a0),d0
+	sub.l	vxs_Offset(a0),d0
 	cmp.l	#$4000000,d0
 	bhs.s	.big
 	add.l	d0,d0			; * 50 = 2 + 16 + 32
@@ -187,9 +187,9 @@ Rate:	movem.l	d2-d3,-(sp)
 Percent:
 	move.l	d2,-(sp)
 	move.l	g_Sess(a4),a0
-	move.l	vs_Total(a0),d1
+	move.l	vxs_Total(a0),d1
 	ble.s	.unk
-	move.l	vs_Bytes(a0),d0
+	move.l	vxs_Bytes(a0),d0
 	cmp.l	d1,d0
 	bhs.s	.full
 	cmp.l	#$1000000,d1
@@ -442,7 +442,7 @@ GetPattern:
 	bsr	JoinBoth		; a2 = remote, a3 = local
 	beq.s	.skip
 	move.l	d6,a0
-	cmp.b	#VE_DIR,dr_Type(a0)
+	cmp.b	#VXE_DIR,dr_Type(a0)
 	beq.s	.tree
 	move.l	a2,a0
 	move.l	a3,a1
@@ -521,7 +521,7 @@ GetTree:
 	move.l	d6,a6
 	move.l	a2,a0
 	move.l	a3,a1
-	cmp.b	#VE_DIR,dr_Type(a6)
+	cmp.b	#VXE_DIR,dr_Type(a6)
 	beq.s	.dir
 	bsr	GetFile
 	add.l	d0,d4
@@ -582,7 +582,7 @@ PutTree:
 	move.l	a3,a0
 	move.l	a2,a1
 	move.l	d6,a6
-	cmp.b	#VE_DIR,dr_Type(a6)
+	cmp.b	#VXE_DIR,dr_Type(a6)
 	beq.s	.dir
 	bsr	PutFile
 	add.l	d0,d4

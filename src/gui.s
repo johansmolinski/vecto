@@ -96,9 +96,9 @@ GuiMain:
 	bsr	OpenWin
 	beq.s	.close
 	move.l	g_Sess(a4),a0		; the window answers during waits
-	move.l	g_WinSig(a4),vs_SigMask(a0)
+	move.l	g_WinSig(a4),vxs_SigMask(a0)
 	lea	GuiSig(pc),a1
-	move.l	a1,vs_SigHook(a0)
+	move.l	a1,vxs_SigHook(a0)
 	jsr	XferStart
 	lea	GuiProg(pc),a0
 	move.l	a0,g_ProgFn(a4)
@@ -1017,7 +1017,7 @@ MakeMenus:
 ; MenuChecks - a0 = NewMenus: the toggles checked as the session is
 MenuChecks:
 	move.l	g_Sess(a4),a1
-	move.l	vs_Flags(a1),d1
+	move.l	vxs_Flags(a1),d1
 .l:	tst.b	gnm_Type(a0)
 	beq.s	.x
 	move.l	gnm_UserData(a0),d0
@@ -1345,11 +1345,11 @@ GuiProg:
 	bne.s	.c
 	subq.l	#1,a0
 	move.l	g_Sess(a4),a1
-	move.l	vs_Total(a1),d0
+	move.l	vxs_Total(a1),d0
 	jsr	FmtSize
 	bra.s	.rate
 .sz:	move.l	g_Sess(a4),a1
-	move.l	vs_Bytes(a1),d0
+	move.l	vxs_Bytes(a1),d0
 	move.l	a2,a0
 	jsr	FmtSize
 .rate:	move.b	#',',(a0)+
@@ -1767,17 +1767,17 @@ MenuDo:	cmp.l	#MI_CONNECT,d0
 	rts
 .n2:	cmp.l	#MI_ASCII,d0
 	bne.s	.n3
-	bclr	#VXB_ASCII,vs_Flags+3(a0)
+	bclr	#VXB_ASCII,vxs_Flags+3(a0)
 	and.w	#CHECKED,d1
 	beq.s	.r
-	bset	#VXB_ASCII,vs_Flags+3(a0)
+	bset	#VXB_ASCII,vxs_Flags+3(a0)
 	rts
 .n3:	cmp.l	#MI_ACTIVE,d0
 	bne.s	.n4
-	bclr	#VXB_ACTIVE,vs_Flags+3(a0)
+	bclr	#VXB_ACTIVE,vxs_Flags+3(a0)
 	and.w	#CHECKED,d1
 	beq.s	.r
-	bset	#VXB_ACTIVE,vs_Flags+3(a0)
+	bset	#VXB_ACTIVE,vxs_Flags+3(a0)
 .r:	rts
 .n4:	sub.l	#MI_SITE,d0		; a site: its address, opened
 	bmi.s	.r
@@ -1832,7 +1832,7 @@ ConnectSite:
 	lea	g_Status(a4),a1		; "Connecting to host..."
 	lea	MsgConnecting(pc),a0
 	jsr	StrCopy
-	lea	g_Url+vu_Host(a4),a0
+	lea	g_Url+vxu_Host(a4),a0
 	jsr	StrCopy
 	lea	SDots(pc),a0
 	jsr	StrCopy
@@ -1840,28 +1840,28 @@ ConnectSite:
 	move.l	g_Sess(a4),a0
 	VX	VxQuit
 	move.l	g_Sess(a4),a0
-	lea	g_Url+vu_Host(a4),a1
-	move.l	g_Url+vu_Port(a4),d0
+	lea	g_Url+vxu_Host(a4),a1
+	move.l	g_Url+vxu_Port(a4),d0
 	VX	VxConnect
 	tst.l	d0
 	beq.s	.err
-	lea	g_Url+vu_User(a4),a1	; a user without a password: asked
-	lea	g_Url+vu_Pass(a4),a2
+	lea	g_Url+vxu_User(a4),a1	; a user without a password: asked
+	lea	g_Url+vxu_Pass(a4),a2
 	tst.b	(a1)
 	beq.s	.login
 	tst.b	(a2)
 	bne.s	.login
 	lea	MsgPassword(pc),a0
 	move.l	a2,a1
-	move.l	#VU_USER-1,d0
+	move.l	#VXU_USER-1,d0
 	bsr	AskString
-	lea	g_Url+vu_User(a4),a1
-	lea	g_Url+vu_Pass(a4),a2
+	lea	g_Url+vxu_User(a4),a1
+	lea	g_Url+vxu_Pass(a4),a2
 .login:	move.l	g_Sess(a4),a0
 	VX	VxLogin
 	tst.l	d0
 	beq.s	.err
-	lea	g_Url+vu_Path(a4),a0	; its directory
+	lea	g_Url+vxu_Path(a4),a0	; its directory
 	tst.b	(a0)
 	beq.s	.list
 	move.l	a0,a1
@@ -1874,7 +1874,7 @@ ConnectSite:
 	lea	g_Title(a4),a1		; the window's title: the host
 	lea	STitleSep(pc),a0
 	jsr	StrCopy
-	lea	g_Url+vu_Host(a4),a0
+	lea	g_Url+vxu_Host(a4),a0
 	jsr	StrCopy
 	move.l	g_Window(a4),a0
 	lea	g_Title(a4),a1
@@ -1926,7 +1926,7 @@ MsgDisconnected:	dc.b	"Disconnected",0
 ; Reload - both lists again
 Reload:	bsr	LocalRead
 	move.l	g_Sess(a4),a0
-	tst.l	vs_Connected(a0)
+	tst.l	vxs_Connected(a0)
 	beq.s	.x
 	bra	RemoteRead
 .x:	rts
@@ -1949,7 +1949,7 @@ Command:
 	cmp.l	#400,d0
 	blo.s	.ok
 	move.l	g_Sess(a4),a0
-	move.l	#VXERR_REFUSED,vs_Error(a0)
+	move.l	#VXERR_REFUSED,vxs_Error(a0)
 .f:	moveq	#0,d0
 	rts
 .ok:	moveq	#1,d0
@@ -2019,7 +2019,7 @@ RemoteGo:
 	lea	SCwd(pc),a0
 RemoteCmd:
 	move.l	g_Sess(a4),a6
-	tst.l	vs_Connected(a6)
+	tst.l	vxs_Connected(a6)
 	beq.s	.x
 	bsr	Command
 	beq.s	.err
@@ -2039,7 +2039,7 @@ RemoteOpen:
 	lea	g_RSide(a4),a0
 	bsr	Selected
 	beq.s	.x
-	cmp.b	#VE_FILE,dr_Type(a0)
+	cmp.b	#VXE_FILE,dr_Type(a0)
 	beq	DoGet
 	lea	dr_Name(a0),a1		; (a link: tried as a directory)
 	lea	SCwd(pc),a0
@@ -2134,7 +2134,7 @@ LocalOpen:
 	lea	g_LSide(a4),a0
 	bsr	Selected
 	beq.s	.x
-	cmp.b	#VE_FILE,dr_Type(a0)
+	cmp.b	#VXE_FILE,dr_Type(a0)
 	beq	DoPut
 	lea	dr_Name(a0),a1
 	lea	g_LPath(a4),a0
@@ -2188,7 +2188,7 @@ MsgChoose:	dc.b	"Choose a drawer",0
 ; all in it)
 DoGet:	movem.l	d2/a2,-(sp)
 	move.l	g_Sess(a4),a0
-	tst.l	vs_Connected(a0)
+	tst.l	vxs_Connected(a0)
 	beq.s	.x
 	lea	g_RSide(a4),a0
 	bsr	Selected
@@ -2202,7 +2202,7 @@ DoGet:	movem.l	d2/a2,-(sp)
 	bsr	Busy
 	lea	dr_Name(a2),a0
 	lea	g_Local(a4),a1
-	cmp.b	#VE_DIR,dr_Type(a2)
+	cmp.b	#VXE_DIR,dr_Type(a2)
 	beq.s	.tree
 	jsr	GetFile
 	bra.s	.done
@@ -2221,7 +2221,7 @@ DoGet:	movem.l	d2/a2,-(sp)
 ; DoPut - the local entry selected to the server's directory
 DoPut:	movem.l	d2/a2,-(sp)
 	move.l	g_Sess(a4),a0
-	tst.l	vs_Connected(a0)
+	tst.l	vxs_Connected(a0)
 	beq.s	.x
 	lea	g_LSide(a4),a0
 	bsr	Selected
@@ -2235,7 +2235,7 @@ DoPut:	movem.l	d2/a2,-(sp)
 	bsr	Busy
 	lea	g_Local(a4),a0
 	lea	dr_Name(a2),a1
-	cmp.b	#VE_DIR,dr_Type(a2)
+	cmp.b	#VXE_DIR,dr_Type(a2)
 	beq.s	.tree
 	jsr	PutFile
 	bra.s	.done
@@ -2244,7 +2244,7 @@ DoPut:	movem.l	d2/a2,-(sp)
 	lea	MsgSent(pc),a0
 	bsr	Done
 	move.l	g_Sess(a4),a0
-	tst.l	vs_Connected(a0)
+	tst.l	vxs_Connected(a0)
 	beq.s	.x
 	bsr	RemoteRead
 	bra.s	.x
@@ -2300,7 +2300,7 @@ MsgFile:	dc.b	" file",0
 DoDelete:
 	movem.l	a2,-(sp)
 	move.l	g_Sess(a4),a0
-	tst.l	vs_Connected(a0)
+	tst.l	vxs_Connected(a0)
 	beq.s	.x
 	lea	g_RSide(a4),a0
 	bsr	Selected
@@ -2318,7 +2318,7 @@ DoDelete:
 	bsr	Ask
 	beq.s	.x
 	lea	SDele(pc),a0
-	cmp.b	#VE_DIR,dr_Type(a2)
+	cmp.b	#VXE_DIR,dr_Type(a2)
 	bne.s	.d
 	lea	SRmd(pc),a0
 .d:	lea	dr_Name(a2),a1
@@ -2333,7 +2333,7 @@ SDelCancel:	dc.b	"Delete|Cancel",0
 ; DoMkdir - a new directory, its name asked
 DoMkdir:
 	move.l	g_Sess(a4),a0
-	tst.l	vs_Connected(a0)
+	tst.l	vxs_Connected(a0)
 	beq.s	.x
 	clr.b	g_Ask(a4)
 	lea	MsgNewDir(pc),a0
@@ -2353,7 +2353,7 @@ MsgNewDir:	dc.b	"New directory",0
 DoRename:
 	movem.l	a2,-(sp)
 	move.l	g_Sess(a4),a0
-	tst.l	vs_Connected(a0)
+	tst.l	vxs_Connected(a0)
 	beq.s	.x
 	lea	g_RSide(a4),a0
 	bsr	Selected
@@ -2628,7 +2628,7 @@ SideSet:
 	bne.s	.c
 	subq.l	#1,a0
 	move.l	(sp),a1
-	cmp.b	#VE_FILE,dr_Type(a1)
+	cmp.b	#VXE_FILE,dr_Type(a1)
 	beq.s	.file
 	move.b	#'/',(a0)+
 	clr.b	(a0)+

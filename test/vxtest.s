@@ -106,17 +106,17 @@ DoLine:	movem.l	d2-d3/a2,-(sp)
 	bra	.nl
 .lok:	lea	TEntry,a2
 	lea	Types(pc),a0
-	move.l	ve_Type(a2),d0
+	move.l	vxe_Type(a2),d0
 	mulu.w	#5,d0
 	add.l	d0,a0
 	bsr	PutStr
-	move.l	ve_Size(a2),d0
+	move.l	vxe_Size(a2),d0
 	bsr	PutNum
 	bsr	PutSp
-	move.l	ve_Date(a2),d0
+	move.l	vxe_Date(a2),d0
 	bsr	PutDate
 	bsr	PutSp
-	move.l	ve_Mode(a2),d0
+	move.l	vxe_Mode(a2),d0
 	bmi.s	.nomode
 	moveq	#2,d2
 .oct:	move.l	d0,d1			; 3 octal digits
@@ -137,15 +137,15 @@ DoLine:	movem.l	d2-d3/a2,-(sp)
 .m:	bsr	PutSp
 	moveq	#'[',d0
 	bsr	PutChar
-	move.l	ve_Name(a2),a0
+	move.l	vxe_Name(a2),a0
 	bsr	PutStr
 	moveq	#']',d0
 	bsr	PutChar
-	move.l	ve_Link(a2),d0
+	move.l	vxe_Link(a2),d0
 	beq	.nl
 	lea	SArrow(pc),a0
 	bsr	PutStr
-	move.l	ve_Link(a2),a0
+	move.l	vxe_Link(a2),a0
 	bsr	PutStr
 	moveq	#']',d0
 	bsr	PutChar
@@ -159,33 +159,33 @@ DoLine:	movem.l	d2-d3/a2,-(sp)
 .uok:	lea	Url,a2
 	lea	SHost(pc),a0
 	bsr	PutStr
-	lea	vu_Host(a2),a0
+	lea	vxu_Host(a2),a0
 	bsr	PutStr
 	lea	SPort(pc),a0
 	bsr	PutStr
-	move.l	vu_Port(a2),d0
+	move.l	vxu_Port(a2),d0
 	bsr	PutNum
 	lea	SUser(pc),a0
 	bsr	PutStr
-	lea	vu_User(a2),a0
+	lea	vxu_User(a2),a0
 	bsr	PutStr
 	lea	SPass(pc),a0
 	bsr	PutStr
-	lea	vu_Pass(a2),a0
+	lea	vxu_Pass(a2),a0
 	bsr	PutStr
 	lea	SPath(pc),a0
 	bsr	PutStr
-	lea	vu_Path(a2),a0
+	lea	vxu_Path(a2),a0
 	bsr	PutStr
 	lea	SDir(pc),a0
 	bsr	PutStr
-	move.l	vu_Dir(a2),d0
+	move.l	vxu_Dir(a2),d0
 	bsr	PutNum
-	move.l	vu_Type(a2),d0
+	move.l	vxu_Type(a2),d0
 	beq.s	.nl
 	lea	SType(pc),a0
 	bsr	PutStr
-	move.l	vu_Type(a2),d0
+	move.l	vxu_Type(a2),d0
 	bsr	PutChar
 .nl:	bsr	PutNl
 .x:	movem.l	(sp)+,d2-d3/a2
@@ -344,8 +344,8 @@ DosBase:	ds.l	1
 StdOut:		ds.l	1
 RdArgs:		ds.l	1
 Args:		ds.l	2
-TEntry:		ds.b	VE_SIZEOF
-Url:		ds.b	VU_SIZEOF
+TEntry:		ds.b	VXE_SIZEOF
+Url:		ds.b	VXU_SIZEOF
 Line:		ds.b	1024
 OutBuf:		ds.b	4096
 Script:		ds.b	SCRIPT_MAX

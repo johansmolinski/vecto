@@ -67,9 +67,9 @@ CliMain:
 .fa:	tst.l	g_Args+ARG_ACTIVE(a4)
 	beq.s	.fb
 	bset	#VXB_ACTIVE,d0
-.fb:	move.l	d0,vs_Flags(a2)
+.fb:	move.l	d0,vxs_Flags(a2)
 	lea	ReplyHook(pc),a0
-	move.l	a0,vs_ReplyHook(a2)
+	move.l	a0,vxs_ReplyHook(a2)
 	lea	CliProg(pc),a0
 	move.l	a0,g_ProgFn(a4)
 	jsr	XferStart
@@ -129,29 +129,29 @@ OpenUrl:
 	move.l	d0,d2
 	move.l	g_Chatty(a4),g_Echo(a4)
 	move.l	g_Sess(a4),a3
-	tst.l	vs_Connected(a3)
+	tst.l	vxs_Connected(a3)
 	beq.s	.c
 	move.l	a3,a0
 	VX	VxQuit
 .c:	move.l	a3,a0
-	lea	g_Url+vu_Host(a4),a1
-	move.l	g_Url+vu_Port(a4),d0
+	lea	g_Url+vxu_Host(a4),a1
+	move.l	g_Url+vxu_Port(a4),d0
 	VX	VxConnect
 	tst.l	d0
 	bne.s	.conn
-	lea	g_Url+vu_Host(a4),a0
+	lea	g_Url+vxu_Host(a4),a0
 	jsr	PutError
 	bra.s	.fail
-.conn:	lea	g_Url+vu_User(a4),a1
-	lea	g_Url+vu_Pass(a4),a2
+.conn:	lea	g_Url+vxu_User(a4),a1
+	lea	g_Url+vxu_Pass(a4),a2
 	tst.b	(a1)
 	beq.s	.login
 	tst.b	(a2)
 	bne.s	.login
 	move.l	a2,a0
 	bsr	ReadPassword
-	lea	g_Url+vu_User(a4),a1
-	lea	g_Url+vu_Pass(a4),a2
+	lea	g_Url+vxu_User(a4),a1
+	lea	g_Url+vxu_Pass(a4),a2
 .login:	move.l	a3,a0
 	VX	VxLogin
 	tst.l	d0
@@ -163,7 +163,7 @@ OpenUrl:
 	bra.s	.fail
 .in:	tst.l	d2			; its directory
 	beq.s	.ok
-	lea	g_Url+vu_Path(a4),a1
+	lea	g_Url+vxu_Path(a4),a1
 	tst.b	(a1)
 	beq.s	.ok
 	lea	SCwd(pc),a0
@@ -177,7 +177,7 @@ OpenUrl:
 	tst.l	d0
 	rts
 
-; ReadPassword - read a password into a0 (VU_USER bytes), not shown
+; ReadPassword - read a password into a0 (VXU_USER bytes), not shown
 ReadPassword:
 	movem.l	d2-d4/a2,-(sp)
 	move.l	a0,a2
@@ -216,7 +216,7 @@ ReadPassword:
 	blo.s	.l
 	cmp.b	#CSI,d1
 	beq.s	.l
-	cmp.l	#VU_USER-1,d4
+	cmp.l	#VXU_USER-1,d4
 	bhs.s	.l
 	move.b	d1,(a2,d4.l)
 	addq.l	#1,d4
@@ -250,12 +250,12 @@ OneShot:
 .url:	move.l	g_Args+ARG_USER(a4),d0	; USER=, PASSWORD=
 	beq.s	.nu
 	move.l	d0,a0
-	lea	g_Url+vu_User(a4),a1
+	lea	g_Url+vxu_User(a4),a1
 	bsr	CopyUser
 .nu:	move.l	g_Args+ARG_PASSWORD(a4),d0
 	beq.s	.np
 	move.l	d0,a0
-	lea	g_Url+vu_Pass(a4),a1
+	lea	g_Url+vxu_Pass(a4),a1
 	bsr	CopyUser
 .np:	moveq	#0,d0
 	tst.l	g_Args+ARG_CMD(a4)	; CMD: commands in its directory,
@@ -271,14 +271,14 @@ OneShot:
 	move.l	d0,a0
 	bsr	RunCmds
 	bra	.x
-.nc:	lea	g_Url+vu_Path(a4),a2	; a2 = the path
+.nc:	lea	g_Url+vxu_Path(a4),a2	; a2 = the path
 	tst.l	g_Args+ARG_PUT(a4)
 	bne	.put
 	tst.l	g_Args+ARG_LIST(a4)
 	bne.s	.list
 	move.l	g_Args+ARG_FILES(a4),d0	; files named in that directory
 	bne	.files
-	tst.l	g_Url+vu_Dir(a4)
+	tst.l	g_Url+vxu_Dir(a4)
 	beq.s	.file
 	tst.l	g_Args+ARG_ALL(a4)	; a directory: listed, or all of it
 	bne	.tree
@@ -349,7 +349,7 @@ OneShot:
 	move.l	d0,g_Rc(a4)
 	bra.s	.x
 .pf:	move.l	d0,a3
-	tst.l	g_Url+vu_Dir(a4)	; one file to a name?
+	tst.l	g_Url+vxu_Dir(a4)	; one file to a name?
 	bne.s	.pl
 	tst.l	4(a3)
 	bne.s	.pl
@@ -383,9 +383,9 @@ MsgBadUrl:	dc.b	"Vectro: invalid FTP address",10,0
 MsgNoFiles:	dc.b	"Vectro: PUT needs the files to send",10,0
 	even
 
-; CopyUser - a0 to a1, VU_USER bytes at most
+; CopyUser - a0 to a1, VXU_USER bytes at most
 CopyUser:
-	move.w	#VU_USER-2,d0
+	move.w	#VXU_USER-2,d0
 .c:	move.b	(a0)+,(a1)+
 	dbeq	d0,.c
 	clr.b	(a1)
@@ -598,20 +598,20 @@ ProgLine:
 	jsr	PutStr
 	tst.l	d3			; done: the size only
 	bne.s	.size
-	move.l	vs_Total(a3),d2
+	move.l	vxs_Total(a3),d2
 	jsr	Percent
 	bmi.s	.size
 .pct:	jsr	PutNum
 	lea	SPct(pc),a0
 	jsr	PutStr
-	move.l	vs_Bytes(a3),d0
+	move.l	vxs_Bytes(a3),d0
 	jsr	PutSize
 	lea	SOf(pc),a0
 	jsr	PutStr
 	move.l	d2,d0
 	jsr	PutSize
 	bra.s	.rate
-.size:	move.l	vs_Bytes(a3),d0
+.size:	move.l	vxs_Bytes(a3),d0
 	jsr	PutSize
 .rate:	lea	SSep(pc),a0
 	jsr	PutStr
@@ -715,7 +715,7 @@ Simp:	movem.l	d2/a2,-(sp)
 	lea	SVectro(pc),a0
 	jsr	PutStr
 	move.l	g_Sess(a4),a0
-	lea	vs_Reply(a0),a0
+	lea	vxs_Reply(a0),a0
 	jsr	PutStr
 	jsr	PutNL
 .f:	bsr	CFail
@@ -979,7 +979,7 @@ Cmds:	CMD	"open",CmdOpen
 Need:	cmp.l	g_Argc(a4),d0
 	bhs.s	.usage
 	move.l	g_Sess(a4),a0
-	tst.l	vs_Connected(a0)
+	tst.l	vxs_Connected(a0)
 	beq.s	.noconn
 	moveq	#1,d0
 	rts
@@ -1024,7 +1024,7 @@ CmdOpen:
 	move.l	g_Argv+8(a4),a0
 	bsr	Num
 	beq.s	.go
-	move.l	d0,g_Url+vu_Port(a4)
+	move.l	d0,g_Url+vxu_Port(a4)
 .go:	moveq	#1,d0
 	bra	OpenUrl
 .x:	rts
@@ -1060,21 +1060,21 @@ CmdUser:
 	bsr	Need
 	beq.s	.x
 	move.l	g_Argv+4(a4),a0
-	lea	g_Url+vu_User(a4),a1
+	lea	g_Url+vxu_User(a4),a1
 	bsr	CopyUser
-	clr.b	g_Url+vu_Pass(a4)
+	clr.b	g_Url+vxu_Pass(a4)
 	cmp.l	#3,g_Argc(a4)
 	blo.s	.ask
 	move.l	g_Argv+8(a4),a0
-	lea	g_Url+vu_Pass(a4),a1
+	lea	g_Url+vxu_Pass(a4),a1
 	bsr	CopyUser
 	bra.s	.login
-.ask:	lea	g_Url+vu_Pass(a4),a0
+.ask:	lea	g_Url+vxu_Pass(a4),a0
 	bsr	ReadPassword
 .login:	move.l	a2,-(sp)
 	move.l	g_Sess(a4),a0
-	lea	g_Url+vu_User(a4),a1
-	lea	g_Url+vu_Pass(a4),a2
+	lea	g_Url+vxu_User(a4),a1
+	lea	g_Url+vxu_Pass(a4),a2
 	VX	VxLogin
 	move.l	(sp)+,a2
 	tst.l	d0
@@ -1197,7 +1197,7 @@ CmdLls:	movem.l	d2-d3/a2-a3,-(sp)
 	move.l	d0,a3
 	lea	-24(sp),sp		; "     12.3 KB  name"
 	move.l	sp,a0
-	cmp.b	#VE_FILE,dr_Type(a3)
+	cmp.b	#VXE_FILE,dr_Type(a3)
 	beq.s	.f
 	lea	SDrawer(pc),a1
 .dc:	move.b	(a1)+,(a0)+
@@ -1470,22 +1470,22 @@ MsgNoSize:	dc.b	"Size not known",10,0
 
 CmdBinary:
 	move.l	g_Sess(a4),a0
-	bclr	#VXB_ASCII,vs_Flags+3(a0)
+	bclr	#VXB_ASCII,vxs_Flags+3(a0)
 	lea	MsgBinary(pc),a0
 	bra.s	Say
 CmdAscii:
 	move.l	g_Sess(a4),a0
-	bset	#VXB_ASCII,vs_Flags+3(a0)
+	bset	#VXB_ASCII,vxs_Flags+3(a0)
 	lea	MsgAscii(pc),a0
 	bra.s	Say
 CmdPassive:
 	move.l	g_Sess(a4),a0
-	bclr	#VXB_ACTIVE,vs_Flags+3(a0)
+	bclr	#VXB_ACTIVE,vxs_Flags+3(a0)
 	lea	MsgPassive(pc),a0
 	bra.s	Say
 CmdActive:
 	move.l	g_Sess(a4),a0
-	bset	#VXB_ACTIVE,vs_Flags+3(a0)
+	bset	#VXB_ACTIVE,vxs_Flags+3(a0)
 	lea	MsgActive(pc),a0
 	bra.s	Say
 CmdVerbose:
@@ -1541,27 +1541,27 @@ CmdShell:
 CmdStatus:
 	move.l	a2,-(sp)
 	move.l	g_Sess(a4),a2
-	tst.l	vs_Connected(a2)
+	tst.l	vxs_Connected(a2)
 	bne.s	.c
 	lea	MsgNotConn(pc),a0
 	jsr	PutStr
 	bra.s	.m
 .c:	lea	MsgConnTo(pc),a0
 	jsr	PutStr
-	lea	vs_Host(a2),a0
+	lea	vxs_Host(a2),a0
 	jsr	PutStr
 	moveq	#':',d0
 	jsr	PutChar
-	move.l	vs_Port(a2),d0
+	move.l	vxs_Port(a2),d0
 	jsr	PutNum
 	jsr	PutNL
 .m:	lea	MsgBinary(pc),a0
-	btst	#VXB_ASCII,vs_Flags+3(a2)
+	btst	#VXB_ASCII,vxs_Flags+3(a2)
 	beq.s	.t
 	lea	MsgAscii(pc),a0
 .t:	jsr	PutStr
 	lea	MsgPassive(pc),a0
-	btst	#VXB_ACTIVE,vs_Flags+3(a2)
+	btst	#VXB_ACTIVE,vxs_Flags+3(a2)
 	beq.s	.a
 	lea	MsgActive(pc),a0
 .a:	jsr	PutStr

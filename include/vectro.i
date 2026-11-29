@@ -7,9 +7,9 @@
 ;
 ; Calling conventions (as any Amiga library): a6 = the library base,
 ; d0-d1/a0-a1 are scratch, everything else is kept.  Results come back
-; in d0; failure is 0 (vs_Error says why).
+; in d0; failure is 0 (vxs_Error says why).
 ;
-; Hooks (vs_WaitHook, vs_SigHook, vs_ProgressHook, vs_ReplyHook and the
+; Hooks (vxs_WaitHook, vxs_SigHook, vxs_ProgressHook, vxs_ReplyHook and the
 ; hooks given to VxList, VxRetr, VxStor) are plain routines called with
 ; a0 = the session.  They may change d0-d1/a0-a1/a6 and must keep the
 ; rest (a4 too: the library keeps the session there).  The library
@@ -39,7 +39,7 @@ VECTRO_VERSION	equ	1
 ;	Logs in, then asks the server what it can do (FEAT).  d0 = 1 if ok.
 ; VxCommand(a0 = session, a1 = command line without CR/LF)
 ;	Sends a command and reads its reply.  d0 = the reply code (0 when
-;	the connection failed), the last line in vs_Reply.
+;	the connection failed), the last line in vxs_Reply.
 ; VxQuit(a0 = session)
 ;	Says goodbye (QUIT) and closes the connection.  The session can
 ;	connect again.
@@ -70,7 +70,7 @@ VECTRO_VERSION	equ	1
 ; VxPutFile(a0 = session, a1 = local file, a2 = remote path, d0 = VXS_)
 ;	Sends a local file.  VXS_RESUME goes on from the remote size.
 ; VxSize(a0 = session, a1 = path) -> d0 = size, -1 if not known
-; VxPwd(a0 = session) -> d0 = vs_Pwd (the current directory) or 0
+; VxPwd(a0 = session) -> d0 = vxs_Pwd (the current directory) or 0
 ; VxTime(a0 = session, a1 = path) -> d0 = modified (seconds since 1978)
 ;	or 0 (MDTM)
 ;--------------------------------------------------------------------
@@ -105,13 +105,13 @@ VXS_RESUME	equ	2		; from the remote file's size
 ; VxGetFile flags
 VXG_RESUME	equ	1		; from the local file's size
 
-; vs_Flags
+; vxs_Flags
 VXF_ACTIVE	equ	1		; PORT instead of PASV
 VXF_ASCII	equ	2		; TYPE A: line ends turned to LF
 VXB_ACTIVE	equ	0
 VXB_ASCII	equ	1
 
-; vs_Features (from FEAT)
+; vxs_Features (from FEAT)
 VXC_MLSD	equ	1
 VXC_SIZE	equ	2
 VXC_REST	equ	4
@@ -120,7 +120,7 @@ VXC_EPSV	equ	16
 VXC_UTF8	equ	32
 VXC_NOPASV	equ	$100		; PASV refused: EPSV from then on
 
-; error codes (vs_Error)
+; error codes (vxs_Error)
 VXERR_NONE	equ	0
 VXERR_NOMEM	equ	1
 VXERR_NOTCP	equ	2		; no bsdsocket.library
@@ -131,7 +131,7 @@ VXERR_RECV	equ	6
 VXERR_TIMEOUT	equ	7
 VXERR_ABORT	equ	8		; stopped (Ctrl-C, a hook)
 VXERR_PROTOCOL	equ	9		; not an FTP server
-VXERR_REFUSED	equ	10		; the server said no: vs_Reply
+VXERR_REFUSED	equ	10		; the server said no: vxs_Reply
 VXERR_FILE	equ	11		; a local file
 VXERR_URL	equ	12
 VXERR_LOGIN	equ	13
@@ -142,63 +142,63 @@ VXERR_COUNT	equ	15
 ; VxSession - what a program may read and set.  The rest is private.
 ;--------------------------------------------------------------------
 	RSRESET
-vs_SocketBase	rs.l	1		; the bsdsocket.library used
-vs_UserData	rs.l	1		; the program's
-vs_WaitHook	rs.l	1		; d0 = socket, d1 = 0 read / 1 write:
-					; d0 = 1 ready, 0 stop (vs_Error set)
+vxs_SocketBase	rs.l	1		; the bsdsocket.library used
+vxs_UserData	rs.l	1		; the program's
+vxs_WaitHook	rs.l	1		; d0 = socket, d1 = 0 read / 1 write:
+					; d0 = 1 ready, 0 stop (vxs_Error set)
 					; 0: the library waits (WaitSelect)
-vs_SigMask	rs.l	1		; more signals for its wait (Ctrl-C
+vxs_SigMask	rs.l	1		; more signals for its wait (Ctrl-C
 					; always stops it)
-vs_SigHook	rs.l	1		; d0 = those received: d0 = 0 to go
+vxs_SigHook	rs.l	1		; d0 = those received: d0 = 0 to go
 					; on waiting, else stop
-vs_ProgressHook	rs.l	1		; during transfers: vs_Bytes, vs_Total
-vs_ReplyHook	rs.l	1		; each line from the server (a1)
-vs_Error	rs.l	1		; VXERR_
-vs_Code		rs.l	1		; the last reply's code
-vs_Flags	rs.l	1		; VXF_
-vs_Timeout	rs.l	1		; seconds without data (default 60)
-vs_Bytes	rs.l	1		; transferred (of this file, offset in)
-vs_Total	rs.l	1		; its size, -1 if not known
-vs_Offset	rs.l	1		; where the transfer began
-vs_Features	rs.l	1		; VXC_
-vs_Connected	rs.l	1		; 1 when connected
-vs_Port		rs.l	1		; connected to
-vs_Host		rs.b	256		; connected to
-vs_Reply	rs.b	512		; the last reply line ("226 Done")
-vs_Pwd		rs.b	1024		; the current directory (VxPwd)
-VS_PUBLIC	rs.b	0
+vxs_ProgressHook	rs.l	1		; during transfers: vxs_Bytes, vxs_Total
+vxs_ReplyHook	rs.l	1		; each line from the server (a1)
+vxs_Error	rs.l	1		; VXERR_
+vxs_Code		rs.l	1		; the last reply's code
+vxs_Flags	rs.l	1		; VXF_
+vxs_Timeout	rs.l	1		; seconds without data (default 60)
+vxs_Bytes	rs.l	1		; transferred (of this file, offset in)
+vxs_Total	rs.l	1		; its size, -1 if not known
+vxs_Offset	rs.l	1		; where the transfer began
+vxs_Features	rs.l	1		; VXC_
+vxs_Connected	rs.l	1		; 1 when connected
+vxs_Port		rs.l	1		; connected to
+vxs_Host		rs.b	256		; connected to
+vxs_Reply	rs.b	512		; the last reply line ("226 Done")
+vxs_Pwd		rs.b	1024		; the current directory (VxPwd)
+VXS_PUBLIC	rs.b	0
 
 ;--------------------------------------------------------------------
 ; VxEntry - a directory entry (VxParseLine, VxList)
 ;--------------------------------------------------------------------
-VE_FILE		equ	0
-VE_DIR		equ	1
-VE_LINK		equ	2		; a link (to a file or a directory)
+VXE_FILE		equ	0
+VXE_DIR		equ	1
+VXE_LINK		equ	2		; a link (to a file or a directory)
 
 	RSRESET
-ve_Name		rs.l	1		; NUL terminated
-ve_Link		rs.l	1		; the link's target or 0
-ve_Type		rs.l	1		; VE_
-ve_Size		rs.l	1		; bytes ($ffffffff: 4 GB or more)
-ve_Date		rs.l	1		; seconds since 1.1.1978, 0 unknown
-ve_Mode		rs.l	1		; Unix permissions (rwxrwxrwx), -1
-VE_SIZEOF	rs.b	0
+vxe_Name		rs.l	1		; NUL terminated
+vxe_Link		rs.l	1		; the link's target or 0
+vxe_Type		rs.l	1		; VXE_
+vxe_Size		rs.l	1		; bytes ($ffffffff: 4 GB or more)
+vxe_Date		rs.l	1		; seconds since 1.1.1978, 0 unknown
+vxe_Mode		rs.l	1		; Unix permissions (rwxrwxrwx), -1
+VXE_SIZEOF	rs.b	0
 
 ;--------------------------------------------------------------------
 ; VxUrl - a parsed ftp:// URL (VxParseUrl)
 ;--------------------------------------------------------------------
-VU_USER		equ	128
-VU_HOST		equ	256
-VU_PATH		equ	1024
+VXU_USER		equ	128
+VXU_HOST		equ	256
+VXU_PATH		equ	1024
 
 	RSRESET
-vu_Port		rs.l	1		; 21 if not given
-vu_Type		rs.l	1		; ";type=": 'a', 'i', 'd' or 0
-vu_Dir		rs.l	1		; 1 if the path ends with /
-vu_User		rs.b	VU_USER		; "" = anonymous
-vu_Pass		rs.b	VU_USER
-vu_Host		rs.b	VU_HOST
-vu_Path		rs.b	VU_PATH		; decoded; "" = the login directory
-VU_SIZEOF	rs.b	0
+vxu_Port		rs.l	1		; 21 if not given
+vxu_Type		rs.l	1		; ";type=": 'a', 'i', 'd' or 0
+vxu_Dir		rs.l	1		; 1 if the path ends with /
+vxu_User		rs.b	VXU_USER		; "" = anonymous
+vxu_Pass		rs.b	VXU_USER
+vxu_Host		rs.b	VXU_HOST
+vxu_Path		rs.b	VXU_PATH		; decoded; "" = the login directory
+VXU_SIZEOF	rs.b	0
 
 	ENDC	; VECTRO_I

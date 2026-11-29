@@ -277,12 +277,12 @@ ErrorMsg:
 	moveq	#VXERR_NOCONN,d0
 	move.l	a3,d1
 	beq.s	.t
-	move.l	vs_Error(a3),d0
+	move.l	vxs_Error(a3),d0
 	cmp.l	#VXERR_REFUSED,d0	; the server's words say more
 	beq.s	.r
 	cmp.l	#VXERR_LOGIN,d0
 	bne.s	.t
-.r:	lea	vs_Reply(a3),a0
+.r:	lea	vxs_Reply(a3),a0
 	tst.b	(a0)
 	beq.s	.t
 	move.l	a2,a1

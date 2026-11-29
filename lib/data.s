@@ -19,17 +19,17 @@
 ;--------------------------------------------------------------------
 DataList:
 	move.l	a1,-(sp)
-	move.l	d0,vs_Mode(a4)
-	move.l	a2,vs_Hook(a4)
-	clr.l	vs_LPos(a4)
-	clr.l	vs_Offset(a4)
+	move.l	d0,vxs_Mode(a4)
+	move.l	a2,vxs_Hook(a4)
+	clr.l	vxs_LPos(a4)
+	clr.l	vxs_Offset(a4)
 	moveq	#-1,d1
-	move.l	d1,vs_Total(a4)
+	move.l	d1,vxs_Total(a4)
 	lea	ListSink(pc),a0
-	move.l	a0,vs_Sink(a4)
-	move.l	vs_DOSBase(a4),a0
+	move.l	a0,vxs_Sink(a4)
+	move.l	vxs_DOSBase(a4),a0
 	jsr	NowSeconds
-	move.l	d0,vs_Now(a4)
+	move.l	d0,vxs_Now(a4)
 	move.l	(sp)+,a1
 	move.l	a1,d0			; "" is no argument
 	beq.s	.v
@@ -37,14 +37,14 @@ DataList:
 	bne.s	.v
 	suba.l	a1,a1
 .v:	lea	CList(pc),a0
-	move.l	vs_Mode(a4),d0
+	move.l	vxs_Mode(a4),d0
 	cmp.l	#VXL_NAMES,d0
 	bne.s	.e
 	lea	CNlst(pc),a0
 .e:	cmp.l	#VXL_ENTRIES,d0
 	bne.s	.go
 	moveq	#VXC_MLSD,d0
-	and.l	vs_Features(a4),d0
+	and.l	vxs_Features(a4),d0
 	beq.s	.go
 	lea	CMlsd(pc),a0
 .go:	moveq	#0,d0
@@ -56,7 +56,7 @@ ListSink:
 	move.l	a1,a2
 	move.l	d0,d2
 	bne.s	.l
-	tst.l	vs_LPos(a4)		; the end: a last line without LF
+	tst.l	vxs_LPos(a4)		; the end: a last line without LF
 	beq.s	.ok
 	bsr.s	ListLine
 	bra.s	.x
@@ -67,12 +67,12 @@ ListSink:
 	beq.s	.eol
 	cmp.b	#13,d0
 	beq.s	.l
-	move.l	vs_LPos(a4),d1
+	move.l	vxs_LPos(a4),d1
 	cmp.l	#LINE_MAX-1,d1
 	bhs.s	.l
-	lea	vs_LBuf(a4),a0
+	lea	vxs_LBuf(a4),a0
 	move.b	d0,(a0,d1.l)
-	addq.l	#1,vs_LPos(a4)
+	addq.l	#1,vxs_LPos(a4)
 	bra.s	.l
 .eol:	bsr.s	ListLine
 	bne.s	.l
@@ -81,23 +81,23 @@ ListSink:
 .x:	movem.l	(sp)+,d2/a2
 	rts
 
-; ListLine - give the line in vs_LBuf to the hook.  Out: d0 = 0 to stop
+; ListLine - give the line in vxs_LBuf to the hook.  Out: d0 = 0 to stop
 ListLine:
-	lea	vs_LBuf(a4),a1
-	move.l	vs_LPos(a4),d0
+	lea	vxs_LBuf(a4),a1
+	move.l	vxs_LPos(a4),d0
 	clr.b	(a1,d0.l)
-	clr.l	vs_LPos(a4)
+	clr.l	vxs_LPos(a4)
 	tst.b	(a1)
 	beq.s	.ok
-	cmp.l	#VXL_ENTRIES,vs_Mode(a4)
+	cmp.l	#VXL_ENTRIES,vxs_Mode(a4)
 	bne.s	.call
 	move.l	a1,a0
-	lea	vs_Entry(a4),a1
-	move.l	vs_Now(a4),d0
+	lea	vxs_Entry(a4),a1
+	move.l	vxs_Now(a4),d0
 	jsr	ParseLine
 	beq.s	.ok
-	lea	vs_Entry(a4),a1
-.call:	move.l	vs_Hook(a4),a6
+	lea	vxs_Entry(a4),a1
+.call:	move.l	vxs_Hook(a4),a6
 	move.l	a4,a0
 	jsr	(a6)
 	tst.l	d0
@@ -113,10 +113,10 @@ ListLine:
 DataRetr:
 	move.l	a3,-(sp)
 	move.l	a1,a3
-	move.l	d0,vs_Offset(a4)
-	move.l	a2,vs_Hook(a4)
+	move.l	d0,vxs_Offset(a4)
+	move.l	a2,vxs_Hook(a4)
 	lea	HookSink(pc),a0
-	move.l	a0,vs_Sink(a4)
+	move.l	a0,vxs_Sink(a4)
 	bsr	PrepGet
 	beq.s	.x
 	lea	CRetr(pc),a0
@@ -130,7 +130,7 @@ DataRetr:
 HookSink:
 	tst.l	d0
 	beq.s	.ok
-	move.l	vs_Hook(a4),a6
+	move.l	vxs_Hook(a4),a6
 	move.l	a4,a0
 	jsr	(a6)
 	tst.l	d0
@@ -140,7 +140,7 @@ HookSink:
 
 ; HookSource - data from the program's hook
 HookSource:
-	move.l	vs_Hook(a4),a6
+	move.l	vxs_Hook(a4),a6
 	move.l	a4,a0
 	jsr	(a6)
 	tst.l	d0
@@ -150,15 +150,15 @@ HookSource:
 ; has it).  Out: d0 = 0 if the connection failed
 PrepGet:
 	moveq	#-1,d0
-	move.l	d0,vs_Total(a4)
-	btst	#VXB_ASCII,vs_Flags+3(a4)
+	move.l	d0,vxs_Total(a4)
+	btst	#VXB_ASCII,vxs_Flags+3(a4)
 	bne.s	.a
 	moveq	#VXC_SIZE,d0
-	and.l	vs_Features(a4),d0
+	and.l	vxs_Features(a4),d0
 	beq.s	.i
 	jsr	SesSize
-	move.l	d0,vs_Total(a4)
-	move.l	vs_Connected(a4),d0
+	move.l	d0,vxs_Total(a4)
+	move.l	vxs_Connected(a4),d0
 	rts
 .i:	moveq	#'I',d0
 	jmp	SetType
@@ -173,11 +173,11 @@ PrepGet:
 DataStor:
 	move.l	a3,-(sp)
 	move.l	a1,a3
-	move.l	a2,vs_Hook(a4)
+	move.l	a2,vxs_Hook(a4)
 	lea	HookSource(pc),a0
-	move.l	a0,vs_Sink(a4)
+	move.l	a0,vxs_Sink(a4)
 	moveq	#-1,d1
-	move.l	d1,vs_Total(a4)
+	move.l	d1,vxs_Total(a4)
 	bsr	PrepPut
 	beq.s	.x
 	move.l	a3,a1
@@ -189,23 +189,23 @@ DataStor:
 ; PrepPut - before sending to a3: the type, where to begin (VXS_RESUME)
 ; In:  d0 = VXS_ mode, a3 = path
 ; Out: d0 = 0 if failed, else a0 = the command (STOR, APPE);
-;      vs_Offset set
+;      vxs_Offset set
 PrepPut:
 	move.l	d2,-(sp)
 	move.l	d0,d2
-	clr.l	vs_Offset(a4)
+	clr.l	vxs_Offset(a4)
 	cmp.l	#VXS_RESUME,d2
 	bne.s	.t
 	move.l	a3,a1			; from its size there
 	jsr	SesSize
 	tst.l	d0
 	bmi.s	.t0
-	move.l	d0,vs_Offset(a4)
+	move.l	d0,vxs_Offset(a4)
 	moveq	#VXS_APPEND,d2
-.t0:	tst.l	vs_Connected(a4)
+.t0:	tst.l	vxs_Connected(a4)
 	beq.s	.fail
 .t:	moveq	#'I',d0
-	btst	#VXB_ASCII,vs_Flags+3(a4)
+	btst	#VXB_ASCII,vxs_Flags+3(a4)
 	beq.s	.st
 	moveq	#'A',d0
 .st:	jsr	SetType
@@ -231,58 +231,58 @@ DataGetFile:
 	move.l	a1,a3
 	move.l	a2,a5
 	move.l	d0,d4
-	clr.l	vs_Offset(a4)
-	clr.l	vs_Bytes(a4)
-	clr.l	vs_CR(a4)
-	clr.l	vs_FileDate(a4)
-	clr.l	vs_File(a4)
+	clr.l	vxs_Offset(a4)
+	clr.l	vxs_Bytes(a4)
+	clr.l	vxs_CR(a4)
+	clr.l	vxs_FileDate(a4)
+	clr.l	vxs_File(a4)
 	bsr	PrepGet
 	beq	.fail
 	moveq	#VXC_MDTM,d0		; its date, for the local file
-	and.l	vs_Features(a4),d0
+	and.l	vxs_Features(a4),d0
 	beq.s	.nodate
 	move.l	a3,a1
 	jsr	SesTime
-	move.l	d0,vs_FileDate(a4)
+	move.l	d0,vxs_FileDate(a4)
 .nodate:
 	btst	#0,d4			; VXG_RESUME: from the local size
 	beq.s	.new
 	move.l	a5,d1
 	move.l	#MODE_OLDFILE,d2
 	DOS	Open
-	move.l	d0,vs_File(a4)
+	move.l	d0,vxs_File(a4)
 	beq.s	.new
 	bsr	FileSize
 	bmi.s	.renew
-	move.l	d0,vs_Offset(a4)
-	move.l	d0,vs_Bytes(a4)
-	move.l	vs_Total(a4),d1
+	move.l	d0,vxs_Offset(a4)
+	move.l	d0,vxs_Bytes(a4)
+	move.l	vxs_Total(a4),d1
 	bmi.s	.go
 	cmp.l	d1,d0
 	beq	.close			; complete already
 	blo.s	.go
-.renew:	clr.l	vs_Offset(a4)		; bigger here: again from 0
-	clr.l	vs_Bytes(a4)
-	move.l	vs_File(a4),d1
+.renew:	clr.l	vxs_Offset(a4)		; bigger here: again from 0
+	clr.l	vxs_Bytes(a4)
+	move.l	vxs_File(a4),d1
 	DOS	Close
 .new:	move.l	a5,d1
 	move.l	#MODE_NEWFILE,d2
 	DOS	Open
-	move.l	d0,vs_File(a4)
+	move.l	d0,vxs_File(a4)
 	beq.s	.ferr
 .go:	lea	FileSink(pc),a0
-	move.l	a0,vs_Sink(a4)
+	move.l	a0,vxs_Sink(a4)
 	lea	CRetr(pc),a0
 	move.l	a3,a1
 	moveq	#0,d0
 	bsr	Xfer
 	move.l	d0,d2
-	move.l	vs_File(a4),d1
-	clr.l	vs_File(a4)
+	move.l	vxs_File(a4),d1
+	clr.l	vxs_File(a4)
 	DOS	Close
 	tst.l	d2
 	beq.s	.failed
-	move.l	vs_FileDate(a4),d0	; the remote file's date
+	move.l	vxs_FileDate(a4),d0	; the remote file's date
 	beq.s	.ok
 	lea	-12(sp),sp
 	move.l	sp,a0
@@ -292,15 +292,15 @@ DataGetFile:
 	DOS	SetFileDate
 	lea	12(sp),sp
 	bra.s	.ok
-.close:	move.l	vs_File(a4),d1		; (complete: nothing to fetch)
-	clr.l	vs_File(a4)
+.close:	move.l	vxs_File(a4),d1		; (complete: nothing to fetch)
+	clr.l	vxs_File(a4)
 	DOS	Close
 .ok:	moveq	#1,d0
 	bra.s	.x
 .failed:
-	tst.l	vs_Offset(a4)		; nothing came: no empty file left
+	tst.l	vxs_Offset(a4)		; nothing came: no empty file left
 	bne.s	.fail
-	tst.l	vs_Bytes(a4)
+	tst.l	vxs_Bytes(a4)
 	bne.s	.fail
 	move.l	a5,d1
 	DOS	DeleteFile
@@ -310,14 +310,14 @@ DataGetFile:
 .x:	movem.l	(sp)+,d2-d4/a3/a5
 	rts
 
-; FileSize - the size of vs_File (left at its end).  Out: d0, -1 (N)
+; FileSize - the size of vxs_File (left at its end).  Out: d0, -1 (N)
 FileSize:
 	movem.l	d2-d3,-(sp)
-	move.l	vs_File(a4),d1
+	move.l	vxs_File(a4),d1
 	moveq	#0,d2
 	moveq	#OFFSET_END,d3
 	DOS	Seek
-	move.l	vs_File(a4),d1
+	move.l	vxs_File(a4),d1
 	moveq	#0,d2
 	moveq	#OFFSET_CURRENT,d3
 	DOS	Seek
@@ -325,24 +325,24 @@ FileSize:
 	tst.l	d0
 	rts
 
-; FileSink - data into vs_File; in ASCII, CR LF made LF (a CR at the end
-; of a block is held back, vs_CR).  d0 = 0: the end.  Out: d0 = 0 failed
+; FileSink - data into vxs_File; in ASCII, CR LF made LF (a CR at the end
+; of a block is held back, vxs_CR).  d0 = 0: the end.  Out: d0 = 0 failed
 FileSink:
 	movem.l	d2-d3/a2,-(sp)
 	move.l	a1,a2
 	move.l	d0,d3
-	btst	#VXB_ASCII,vs_Flags+3(a4)
+	btst	#VXB_ASCII,vxs_Flags+3(a4)
 	beq.s	.write
 	tst.l	d3
 	bne.s	.conv
-	tst.l	vs_CR(a4)		; the end: a CR held back
+	tst.l	vxs_CR(a4)		; the end: a CR held back
 	beq.s	.ok
-	clr.l	vs_CR(a4)
+	clr.l	vxs_CR(a4)
 	bsr.s	WriteCR
 	bra.s	.x
-.conv:	tst.l	vs_CR(a4)		; one held back: written unless LF
+.conv:	tst.l	vxs_CR(a4)		; one held back: written unless LF
 	beq.s	.c0			; follows
-	clr.l	vs_CR(a4)
+	clr.l	vxs_CR(a4)
 	cmp.b	#10,(a2)
 	beq.s	.c0
 	bsr.s	WriteCR
@@ -362,13 +362,13 @@ FileSink:
 .cput:	move.b	d0,(a1)+
 	bra.s	.cl
 .hold:	moveq	#1,d0
-	move.l	d0,vs_CR(a4)
+	move.l	d0,vxs_CR(a4)
 	bra.s	.cl
 .cend:	move.l	a1,d3
 	sub.l	a2,d3
 .write:	tst.l	d3
 	beq.s	.ok
-	move.l	vs_File(a4),d1
+	move.l	vxs_File(a4),d1
 	move.l	a2,d2
 	DOS	Write
 	cmp.l	d3,d0
@@ -380,10 +380,10 @@ FileSink:
 	moveq	#0,d0
 	bra.s	.x
 
-; WriteCR - a CR into vs_File.  Out: d0 = 0 failed (d2/d3 changed)
+; WriteCR - a CR into vxs_File.  Out: d0 = 0 failed (d2/d3 changed)
 WriteCR:
 	move.w	#$0d00,-(sp)
-	move.l	vs_File(a4),d1
+	move.l	vxs_File(a4),d1
 	move.l	sp,d2
 	moveq	#1,d3
 	DOS	Write
@@ -408,30 +408,30 @@ DataPutFile:
 	move.l	a1,d1
 	move.l	#MODE_OLDFILE,d2
 	DOS	Open
-	move.l	d0,vs_File(a4)
+	move.l	d0,vxs_File(a4)
 	beq.s	.ferr
 	bsr	FileSize
-	move.l	d0,vs_Total(a4)
+	move.l	d0,vxs_Total(a4)
 	move.l	d4,d0
 	bsr	PrepPut
 	beq.s	.close
 	move.l	a0,-(sp)
-	move.l	vs_Offset(a4),d2	; resuming: from there (complete:
+	move.l	vxs_Offset(a4),d2	; resuming: from there (complete:
 	beq.s	.seek			; nothing to send)
-	move.l	vs_Total(a4),d0
+	move.l	vxs_Total(a4),d0
 	cmp.l	d0,d2
 	beq.s	.done
 	bls.s	.seek
 	moveq	#0,d2			; bigger there: all of it, anew
-	clr.l	vs_Offset(a4)
+	clr.l	vxs_Offset(a4)
 	move.l	(sp),a0
 	lea	CStor(pc),a1
 	move.l	a1,(sp)
-.seek:	move.l	vs_File(a4),d1
+.seek:	move.l	vxs_File(a4),d1
 	moveq	#OFFSET_BEGINNING,d3
 	DOS	Seek
 	lea	FileSource(pc),a0
-	move.l	a0,vs_Sink(a4)
+	move.l	a0,vxs_Sink(a4)
 	move.l	(sp)+,a0
 	move.l	a3,a1
 	moveq	#1,d0
@@ -442,8 +442,8 @@ DataPutFile:
 	moveq	#1,d2
 	bra.s	.cl
 .close:	moveq	#0,d2
-.cl:	move.l	vs_File(a4),d1
-	clr.l	vs_File(a4)
+.cl:	move.l	vxs_File(a4),d1
+	clr.l	vxs_File(a4)
 	DOS	Close
 	move.l	d2,d0
 	bra.s	.x
@@ -452,16 +452,16 @@ DataPutFile:
 .x:	movem.l	(sp)+,d2-d4/a3
 	rts
 
-; FileSource - data from vs_File into a1 (d0 = room); in ASCII, LF made
+; FileSource - data from vxs_File into a1 (d0 = room); in ASCII, LF made
 ; CR LF.  Out: d0 = bytes, 0 at the end, -1 on an error
 FileSource:
 	movem.l	d2-d3/a2,-(sp)
 	move.l	a1,a2
 	move.l	d0,d3
-	btst	#VXB_ASCII,vs_Flags+3(a4)
+	btst	#VXB_ASCII,vxs_Flags+3(a4)
 	beq.s	.bin
 	lsr.l	#1,d3			; read into the upper half,
-	move.l	vs_File(a4),d1		; widened into the buffer
+	move.l	vxs_File(a4),d1		; widened into the buffer
 	lea	(a2,d3.l),a0
 	move.l	a0,d2
 	DOS	Read
@@ -482,7 +482,7 @@ FileSource:
 .ee:	move.l	a1,d0
 	sub.l	a2,d0
 	bra.s	.x
-.bin:	move.l	vs_File(a4),d1
+.bin:	move.l	vxs_File(a4),d1
 	move.l	a2,d2
 	DOS	Read
 	tst.l	d0
@@ -496,9 +496,9 @@ FileSource:
 ;--------------------------------------------------------------------
 ; Xfer - a transfer on a data connection
 ; In:  a0 = the command, a1 = its argument or 0, d0 = 0 receive, 1 send;
-;      vs_Sink = the routine that takes the data (a1 = bytes, d0 =
+;      vxs_Sink = the routine that takes the data (a1 = bytes, d0 =
 ;      count, 0 at the end; d0 = 0 to stop) or gives it (a1 = buffer,
-;      d0 = its size; d0 = bytes, 0 at the end, -1 failed); vs_Offset:
+;      d0 = its size; d0 = bytes, 0 at the end, -1 failed); vxs_Offset:
 ;      REST before a fetch
 ; Out: d0 = 1 if ok
 ;--------------------------------------------------------------------
@@ -507,14 +507,14 @@ Xfer:
 	move.l	a0,a2
 	move.l	a1,a3
 	move.l	d0,d4
-	clr.l	vs_Error(a4)
-	move.l	vs_Offset(a4),vs_Bytes(a4)
-	tst.l	vs_DBuf(a4)		; the buffer (once)
+	clr.l	vxs_Error(a4)
+	move.l	vxs_Offset(a4),vxs_Bytes(a4)
+	tst.l	vxs_DBuf(a4)		; the buffer (once)
 	bne.s	.buf
 	move.l	#DBUF_SIZE,d0
 	moveq	#MEMF_ANY,d1
 	EXEC	AllocVec
-	move.l	d0,vs_DBuf(a4)
+	move.l	d0,vxs_DBuf(a4)
 	bne.s	.buf
 	SETERR	VXERR_NOMEM
 	bra	.fail
@@ -522,7 +522,7 @@ Xfer:
 	beq	.fail
 	tst.l	d4			; REST (fetching from an offset)
 	bne.s	.cmd
-	move.l	vs_Offset(a4),d0
+	move.l	vxs_Offset(a4),d0
 	beq.s	.cmd
 	lea	-16(sp),sp
 	move.l	sp,a0
@@ -549,46 +549,46 @@ Xfer:
 	bsr	Progress
 	tst.l	d4
 	bne.s	.send
-.recv:	move.l	vs_Data(a4),d0
+.recv:	move.l	vxs_Data(a4),d0
 	moveq	#0,d1
 	jsr	WaitSock
 	beq.s	.abort
-	move.l	vs_Data(a4),d0
-	move.l	vs_DBuf(a4),a0
+	move.l	vxs_Data(a4),d0
+	move.l	vxs_DBuf(a4),a0
 	move.l	#DBUF_SIZE,d1
 	moveq	#0,d2
 	SOCK	recv
 	tst.l	d0
 	beq.s	.end
 	bmi.s	.rerr
-	add.l	d0,vs_Bytes(a4)
-	move.l	vs_DBuf(a4),a1
-	move.l	vs_Sink(a4),a0
+	add.l	d0,vxs_Bytes(a4)
+	move.l	vxs_DBuf(a4),a1
+	move.l	vxs_Sink(a4),a0
 	jsr	(a0)
 	beq.s	.abort
 	bsr	Progress
 	bra.s	.recv
-.send:	move.l	vs_DBuf(a4),a1
+.send:	move.l	vxs_DBuf(a4),a1
 	move.l	#DBUF_SIZE,d0
-	move.l	vs_Sink(a4),a0
+	move.l	vxs_Sink(a4),a0
 	jsr	(a0)
 	beq.s	.close
 	bmi.s	.abort
 	move.l	d0,d3
-	move.l	vs_Data(a4),d0
-	move.l	vs_DBuf(a4),a0
+	move.l	vxs_Data(a4),d0
+	move.l	vxs_DBuf(a4),a0
 	move.l	d3,d1
 	jsr	SendAll
 	beq.s	.abort
-	add.l	d3,vs_Bytes(a4)
+	add.l	d3,vxs_Bytes(a4)
 	bsr	Progress
 	bra.s	.send
 .end:	moveq	#0,d0			; the end, to the sink
-	move.l	vs_DBuf(a4),a1
-	move.l	vs_Sink(a4),a0
+	move.l	vxs_DBuf(a4),a1
+	move.l	vxs_Sink(a4),a0
 	jsr	(a0)
 	beq.s	.abort
-.close:	lea	vs_Data(a4),a0
+.close:	lea	vxs_Data(a4),a0
 	jsr	CloseSock
 	jsr	ReadReply		; "226 Transfer complete"
 	beq.s	.fail
@@ -603,17 +603,17 @@ Xfer:
 	bra.s	.fail
 .refused:
 	SETERR	VXERR_REFUSED
-.dead:	lea	vs_Data(a4),a0
+.dead:	lea	vxs_Data(a4),a0
 	jsr	CloseSock
-	lea	vs_Listen(a4),a0
+	lea	vxs_Listen(a4),a0
 	jsr	CloseSock
 .fail:	moveq	#0,d0
 .x:	movem.l	(sp)+,d2-d4/a2-a3
 	rts
 
-; Progress - tell the program (vs_ProgressHook)
+; Progress - tell the program (vxs_ProgressHook)
 Progress:
-	move.l	vs_ProgressHook(a4),d0
+	move.l	vxs_ProgressHook(a4),d0
 	beq.s	.x
 	move.l	d0,a6
 	move.l	a4,a0
@@ -621,14 +621,14 @@ Progress:
 .x:	rts
 
 ; Abort - a transfer stopped: close the data connection, ABOR, read the
-; replies (426 and 226, or 226).  vs_Error is kept.
+; replies (426 and 226, or 226).  vxs_Error is kept.
 Abort:
-	move.l	vs_Error(a4),-(sp)
-	lea	vs_Data(a4),a0
+	move.l	vxs_Error(a4),-(sp)
+	lea	vxs_Data(a4),a0
 	jsr	CloseSock
-	lea	vs_Listen(a4),a0
+	lea	vxs_Listen(a4),a0
 	jsr	CloseSock
-	tst.l	vs_Connected(a4)
+	tst.l	vxs_Connected(a4)
 	beq.s	.x
 	lea	CAbor(pc),a0
 	suba.l	a1,a1
@@ -638,7 +638,7 @@ Abort:
 	cmp.l	#500,d0
 	bhs.s	.x
 	jsr	ReadReply
-.x:	move.l	(sp)+,vs_Error(a4)
+.x:	move.l	(sp)+,vxs_Error(a4)
 	rts
 
 ;--------------------------------------------------------------------
@@ -648,9 +648,9 @@ Abort:
 ;--------------------------------------------------------------------
 OpenData:
 	movem.l	d2-d3,-(sp)
-	btst	#VXB_ACTIVE,vs_Flags+3(a4)
+	btst	#VXB_ACTIVE,vxs_Flags+3(a4)
 	bne	.active
-	btst	#0,vs_Features+2(a4)	; VXC_NOPASV
+	btst	#0,vxs_Features+2(a4)	; VXC_NOPASV
 	bne.s	.epsv
 	lea	CPasv(pc),a0
 	suba.l	a1,a1
@@ -658,7 +658,7 @@ OpenData:
 	beq	.fail
 	cmp.l	#227,d0
 	bne.s	.nopasv
-	lea	vs_Reply+4(a4),a0	; "(h1,h2,h3,h4,p1,p2)": the port (the
+	lea	vxs_Reply+4(a4),a0	; "(h1,h2,h3,h4,p1,p2)": the port (the
 .dig:	move.b	(a0),d0			; address is the control
 	beq	.bad			; connection's: NAT routers get it wrong)
 	sub.b	#'0',d0
@@ -681,14 +681,14 @@ OpenData:
 .nopasv:
 	cmp.l	#500,d0			; not known: EPSV from now on
 	blo	.bad
-	bset	#0,vs_Features+2(a4)
+	bset	#0,vxs_Features+2(a4)
 .epsv:	lea	CEpsv(pc),a0
 	suba.l	a1,a1
 	jsr	Cmd
 	beq	.fail
 	cmp.l	#229,d0
 	bne	.bad
-	lea	vs_Reply+4(a4),a0	; "(|||port|)"
+	lea	vxs_Reply+4(a4),a0	; "(|||port|)"
 .bar:	move.b	(a0)+,d0
 	beq	.bad
 	cmp.b	#'|',d0
@@ -702,20 +702,20 @@ OpenData:
 	beq	.bad
 	move.l	d0,d3
 .conn:	and.l	#$ffff,d3
-	move.l	vs_Addr(a4),d0
+	move.l	vxs_Addr(a4),d0
 	move.l	d3,d1
 	jsr	SockConnect
-	move.l	d0,vs_Data(a4)
+	move.l	d0,vxs_Data(a4)
 	bmi.s	.fail
 	moveq	#1,d0
 	bra.s	.x
 .active:
 	jsr	NetListen		; d1 = its port
-	move.l	d0,vs_Listen(a4)
+	move.l	d0,vxs_Listen(a4)
 	bmi.s	.fail
 	move.l	d1,d3
-	lea	vs_LBuf(a4),a0		; "PORT h1,h2,h3,h4,p1,p2"
-	lea	vs_Local(a4),a1
+	lea	vxs_LBuf(a4),a0		; "PORT h1,h2,h3,h4,p1,p2"
+	lea	vxs_Local(a4),a1
 	moveq	#3,d2
 .h:	moveq	#0,d0
 	move.b	(a1)+,d0
@@ -730,13 +730,13 @@ OpenData:
 	move.b	d3,d0
 	bsr	FmtNum
 	lea	CPort(pc),a0
-	lea	vs_LBuf(a4),a1
+	lea	vxs_LBuf(a4),a1
 	jsr	Cmd
 	beq.s	.fail
 	cmp.l	#200,d0
 	beq.s	.ok
 .bad:	SETERR	VXERR_REFUSED
-.fail:	lea	vs_Listen(a4),a0
+.fail:	lea	vxs_Listen(a4),a0
 	jsr	CloseSock
 	moveq	#0,d0
 	bra.s	.x
@@ -746,13 +746,13 @@ OpenData:
 
 ; AcceptData - active mode: the server's connection.  Out: d0 = 0 failed
 AcceptData:
-	move.l	vs_Listen(a4),d0
+	move.l	vxs_Listen(a4),d0
 	bmi.s	.ok
 	jsr	NetAccept
-	move.l	d0,vs_Data(a4)
-	lea	vs_Listen(a4),a0
+	move.l	d0,vxs_Data(a4)
+	lea	vxs_Listen(a4),a0
 	jsr	CloseSock
-	tst.l	vs_Data(a4)
+	tst.l	vxs_Data(a4)
 	bmi.s	.no
 .ok:	moveq	#1,d0
 	rts

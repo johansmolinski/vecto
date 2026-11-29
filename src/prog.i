@@ -60,7 +60,7 @@ db_Data		rs.b	0
 	RSRESET
 dr_Size		rs.l	1
 dr_Date		rs.l	1
-dr_Type		rs.b	1		; VE_
+dr_Type		rs.b	1		; VXE_
 dr_Name		rs.b	0		; NUL terminated, then even
 
 ; ReadArgs (main.s)
@@ -162,7 +162,7 @@ g_OrigDir	rs.l	1		; the Shell's current directory
 g_Script	rs.l	1		; commands not typed: stop at an error
 g_Argv		rs.l	ARGV_MAX
 g_StackSwap	rs.l	3
-g_Url		rs.b	VU_SIZEOF
+g_Url		rs.b	VXU_SIZEOF
 g_Line		rs.b	LINE_MAX	; an interactive command
 g_Raw		rs.b	LINE_MAX	; ... as typed
 g_Remote	rs.b	PATH_MAX

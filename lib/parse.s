@@ -24,13 +24,13 @@ ParseLine:
 	move.l	a0,a2
 	move.l	a1,a3
 	move.l	d0,d7			; now
-	clr.l	ve_Name(a3)
-	clr.l	ve_Link(a3)
-	clr.l	ve_Type(a3)
-	clr.l	ve_Size(a3)
-	clr.l	ve_Date(a3)
+	clr.l	vxe_Name(a3)
+	clr.l	vxe_Link(a3)
+	clr.l	vxe_Type(a3)
+	clr.l	vxe_Size(a3)
+	clr.l	vxe_Date(a3)
 	moveq	#-1,d0
-	move.l	d0,ve_Mode(a3)
+	move.l	d0,vxe_Mode(a3)
 	; MLSD: "fact=value;fact=value; name" (a ';' before the first blank)
 	move.l	a2,a0
 .ml:	move.b	(a0)+,d0
@@ -53,7 +53,7 @@ ParseLine:
 .unix:	bsr	ParseUnix
 .x:	tst.l	d0
 	beq.s	.out
-	move.l	ve_Name(a3),a0		; "." and ".." are not entries
+	move.l	vxe_Name(a3),a0		; "." and ".." are not entries
 	cmp.b	#'.',(a0)+
 	bne.s	.ok
 	tst.b	(a0)
@@ -86,17 +86,17 @@ ParseMlsd:
 	lea	VDir(pc),a1
 	bsr	StrIPrefix
 	beq.s	.t1
-	moveq	#VE_DIR,d6
+	moveq	#VXE_DIR,d6
 	bra.s	.skip
 .t1:	lea	VFile(pc),a1
 	bsr	StrIPrefix
 	beq.s	.t2
-	moveq	#VE_FILE,d6
+	moveq	#VXE_FILE,d6
 	bra.s	.skip
 .t2:	lea	VLink(pc),a1		; "OS.unix=symlink", "OS.unix=slink:x"
 	bsr	StrIPrefix
 	beq.s	.t3
-	moveq	#VE_LINK,d6
+	moveq	#VXE_LINK,d6
 	bra.s	.skip
 .t3:	moveq	#-2,d6			; cdir, pdir: not entries
 	bra.s	.skip
@@ -104,14 +104,14 @@ ParseMlsd:
 	bsr	StrIPrefix
 	beq.s	.ns
 	bsr	ParseNum
-	move.l	d0,ve_Size(a3)
+	move.l	d0,vxe_Size(a3)
 	move.l	a0,a2
 	bra.s	.skip
 .ns:	lea	FModify(pc),a1
 	bsr	StrIPrefix
 	beq.s	.nm
 	bsr	ParseMdtm
-	move.l	d0,ve_Date(a3)
+	move.l	d0,vxe_Date(a3)
 	move.l	a0,a2
 	bra.s	.skip
 .nm:	lea	FMode(pc),a1		; UNIX.mode=0755 (octal)
@@ -126,7 +126,7 @@ ParseMlsd:
 	or.b	d0,d1
 	bra.s	.oct
 .oe:	and.l	#$1ff,d1
-	move.l	d1,ve_Mode(a3)
+	move.l	d1,vxe_Mode(a3)
 	subq.l	#1,a0
 	move.l	a0,a2
 .skip:	move.b	(a2),d0			; to the next fact
@@ -140,10 +140,10 @@ ParseMlsd:
 .name:	addq.l	#1,a2
 	tst.b	(a2)
 	beq.s	.no
-	move.l	a2,ve_Name(a3)
+	move.l	a2,vxe_Name(a3)
 	tst.l	d6
 	bmi.s	.unk
-	move.l	d6,ve_Type(a3)
+	move.l	d6,vxe_Type(a3)
 	moveq	#1,d0
 	rts
 .unk:	cmp.l	#-2,d6
@@ -212,14 +212,14 @@ ParseDos:
 	bsr	DaysFrom
 	bmi.s	.nodate
 	bsr	DateSecs
-	move.l	d0,ve_Date(a3)
+	move.l	d0,vxe_Date(a3)
 .nodate:
 	move.l	(sp)+,a0
 	bsr	SkipSp
 	cmp.b	#'<',(a0)
 	bne.s	.size
-	moveq	#VE_DIR,d0
-	move.l	d0,ve_Type(a3)
+	moveq	#VXE_DIR,d0
+	move.l	d0,vxe_Type(a3)
 .dir:	move.b	(a0)+,d0		; past "<DIR>"
 	beq.s	.no
 	cmp.b	#'>',d0
@@ -246,13 +246,13 @@ ParseDos:
 .big:	moveq	#-1,d1
 	bra.s	.sd
 .se:	subq.l	#1,a0
-	move.l	d1,ve_Size(a3)
+	move.l	d1,vxe_Size(a3)
 .nm:	cmp.b	#' ',(a0)+		; one or more blanks, then the name
 	bne.s	.no
 	bsr	SkipSp
 	tst.b	(a0)
 	beq.s	.no
-	move.l	a0,ve_Name(a3)
+	move.l	a0,vxe_Name(a3)
 	moveq	#1,d0
 	rts
 .no:	moveq	#0,d0
@@ -266,19 +266,19 @@ ParseDos:
 ;--------------------------------------------------------------------
 ParseUnix:
 	move.b	(a2),d0
-	moveq	#VE_DIR,d1
+	moveq	#VXE_DIR,d1
 	cmp.b	#'d',d0
 	beq.s	.type
-	moveq	#VE_LINK,d1
+	moveq	#VXE_LINK,d1
 	cmp.b	#'l',d0
 	beq.s	.type
-	moveq	#VE_FILE,d1
+	moveq	#VXE_FILE,d1
 	lea	UnixTypes(pc),a0	; a known type letter?
 .ty:	move.b	(a0)+,d2
 	beq	.no
 	cmp.b	d2,d0
 	bne.s	.ty
-.type:	move.l	d1,ve_Type(a3)
+.type:	move.l	d1,vxe_Type(a3)
 	; the permissions: 9 letters of rwxsStTl-
 	lea	1(a2),a0
 	moveq	#0,d2			; the mode
@@ -296,7 +296,7 @@ ParseUnix:
 	beq	.no
 	addq.l	#1,d2
 .pn:	dbf	d3,.perm
-	move.l	d2,ve_Mode(a3)
+	move.l	d2,vxe_Mode(a3)
 	; the fields: find the date
 	move.l	a0,a2
 	suba.l	a5,a5			; the field before
@@ -338,7 +338,7 @@ ParseUnix:
 	bsr	DaysFrom
 	bmi.s	.nod
 	bsr	DateSecs
-.dset:	move.l	d0,ve_Date(a3)
+.dset:	move.l	d0,vxe_Date(a3)
 .nod:	movem.l	(sp)+,a0
 	bra.s	.size
 .dok:	movem.l	a0,-(sp)
@@ -348,19 +348,19 @@ ParseUnix:
 	bsr	DaysFrom
 	bmi.s	.nod2
 	bsr	DateSecs
-	move.l	d0,ve_Date(a3)
+	move.l	d0,vxe_Date(a3)
 .nod2:	movem.l	(sp)+,a0
 .size:	move.l	a0,-(sp)
 	move.l	a5,d0			; the field before the date
 	beq.s	.nosz
 	move.l	d0,a0
 	bsr	ParseNum
-	move.l	d0,ve_Size(a3)
+	move.l	d0,vxe_Size(a3)
 .nosz:	move.l	(sp)+,a0
 	tst.b	(a0)
 	beq.s	.no
-	move.l	a0,ve_Name(a3)
-	cmp.l	#VE_LINK,ve_Type(a3)	; "name -> target"
+	move.l	a0,vxe_Name(a3)
+	cmp.l	#VXE_LINK,vxe_Type(a3)	; "name -> target"
 	bne.s	.yes
 .lk:	move.b	(a0)+,d0
 	beq.s	.yes
@@ -374,7 +374,7 @@ ParseUnix:
 	bne.s	.lk
 	clr.b	-1(a0)
 	addq.l	#3,a0
-	move.l	a0,ve_Link(a3)
+	move.l	a0,vxe_Link(a3)
 .yes:	moveq	#1,d0
 	rts
 .no:	moveq	#0,d0
@@ -742,11 +742,11 @@ ParseUrl:
 	movem.l	d2-d3/a2-a3/a5,-(sp)
 	move.l	a0,a2
 	move.l	a1,a3
-	move.w	#VU_SIZEOF/4-1,d0
+	move.w	#VXU_SIZEOF/4-1,d0
 .clr:	clr.l	(a1)+
 	dbf	d0,.clr
 	moveq	#21,d0
-	move.l	d0,vu_Port(a3)
+	move.l	d0,vxu_Port(a3)
 	move.l	a2,a0
 	bsr	SkipSp
 	lea	SFtp(pc),a1
@@ -779,8 +779,8 @@ ParseUrl:
 	tst.l	d3
 	beq.s	.host
 	move.l	a2,a0			; "user:password@"
-	lea	vu_User(a3),a1
-	move.l	#VU_USER,d0
+	lea	vxu_User(a3),a1
+	move.l	#VXU_USER,d0
 	move.l	d3,d1
 	moveq	#':',d2
 	bsr	Decode
@@ -788,16 +788,16 @@ ParseUrl:
 	cmp.b	#':',(a0)
 	bne.s	.nopw
 	addq.l	#1,a0
-	lea	vu_Pass(a3),a1
-	move.l	#VU_USER,d0
+	lea	vxu_Pass(a3),a1
+	move.l	#VXU_USER,d0
 	move.l	d3,d1
 	moveq	#0,d2
 	bsr	Decode
 	beq	.bad
 .nopw:	move.l	d3,a2
 	addq.l	#1,a2
-.host:	lea	vu_Host(a3),a1
-	move.w	#VU_HOST-2,d2
+.host:	lea	vxu_Host(a3),a1
+	move.w	#VXU_HOST-2,d2
 .h:	cmp.l	a5,a2
 	beq.s	.hend
 	move.b	(a2)+,d0
@@ -817,9 +817,9 @@ ParseUrl:
 	beq	.bad
 	cmp.l	#65535,d0
 	bhi	.bad
-	move.l	d0,vu_Port(a3)
+	move.l	d0,vxu_Port(a3)
 .hend:	clr.b	(a1)
-	tst.b	vu_Host(a3)
+	tst.b	vxu_Host(a3)
 	beq	.bad
 	move.l	a5,a0			; the path (after the first /)
 	cmp.b	#'/',(a0)
@@ -843,16 +843,16 @@ ParseUrl:
 	move.b	(a0),d0
 	bsr	ToLower
 	and.l	#$ff,d0
-	move.l	d0,vu_Type(a3)
+	move.l	d0,vxu_Type(a3)
 	subq.l	#7,a1
 .nt0:	move.l	(sp)+,a0
 .nt:	move.l	a1,d1
-	lea	vu_Path(a3),a1
-	move.l	#VU_PATH,d0
+	lea	vxu_Path(a3),a1
+	move.l	#VXU_PATH,d0
 	moveq	#0,d2
 	bsr	Decode
 	beq.s	.bad
-	lea	vu_Path(a3),a0
+	lea	vxu_Path(a3),a0
 	tst.b	(a0)
 	beq.s	.dir
 .pl:	tst.b	(a0)+
@@ -860,7 +860,7 @@ ParseUrl:
 	cmp.b	#'/',-2(a0)
 	bne.s	.ok
 .dir:	moveq	#1,d0
-	move.l	d0,vu_Dir(a3)
+	move.l	d0,vxu_Dir(a3)
 .ok:	moveq	#1,d0
 .x:	movem.l	(sp)+,d2-d3/a2-a3/a5
 	rts

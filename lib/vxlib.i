@@ -5,7 +5,7 @@
 ;   a4        = the session (VxSession), never changed inside a call
 ;   d0-d1/a0-a1/a6 = scratch
 ;   d2-d7/a2-a3/a5 = kept by every routine
-;   Results in d0, the CCR set from d0; failure is 0 (vs_Error set).
+;   Results in d0, the CCR set from d0; failure is 0 (vxs_Error set).
 ;
 
 	IFND	VXLIB_I
@@ -46,56 +46,56 @@ vb_SegList	rs.l	1
 VB_SIZEOF	rs.b	0
 
 ; the session's private part
-	RSSET	VS_PUBLIC
-vs_SysBase	rs.l	1
-vs_DOSBase	rs.l	1
-vs_OwnSock	rs.l	1		; we opened vs_SocketBase
-vs_Ctrl		rs.l	1		; control socket, -1 none
-vs_Data		rs.l	1		; data socket, -1 none
-vs_Listen	rs.l	1		; PORT: listening socket, -1 none
-vs_Addr		rs.l	1		; the server's IPv4 address
-vs_Local	rs.l	1		; ours (on the control connection)
-vs_Type		rs.l	1		; TYPE sent: 'A', 'I' or 0
-vs_CPos		rs.l	1		; control read buffer: position,
-vs_CEnd		rs.l	1		; end of the data
-vs_DBuf		rs.l	1		; data buffer (DBUF_SIZE), 0 until used
-vs_LPos		rs.l	1		; listing lines: position in vs_DBuf,
-vs_LEnd		rs.l	1		; end
-vs_Hook		rs.l	1		; the data hook of the transfer
-vs_File		rs.l	1		; VxGetFile/VxPutFile: the DOS file
-vs_CR		rs.l	1		; ASCII fetch: a CR held back
-vs_Mode		rs.l	1		; VxList mode
-vs_Tick		rs.l	1		; progress: last call (ticks)
-vs_FileDate	rs.l	1		; VxGetFile: the remote file's date
-vs_InFeat	rs.l	1		; FEAT's reply being read
-vs_Sink		rs.l	1		; Xfer: the data's routine
-vs_Now		rs.l	1		; VxList: the time (dates without year)
-vs_SockAddr	rs.b	16
-vs_AddrLen	rs.l	1
-vs_FdSet	rs.l	8		; 256 sockets
-vs_Timeval	rs.l	2
-vs_Entry	rs.b	VE_SIZEOF
-vs_Cmd		rs.b	LINE_MAX+16	; a command being sent
-vs_Line		rs.b	LINE_MAX	; a reply / listing line read
-vs_CBuf		rs.b	CBUF_SIZE
-vs_LBuf		rs.b	LINE_MAX	; a listing line
-VS_SIZEOF	rs.b	0
+	RSSET	VXS_PUBLIC
+vxs_SysBase	rs.l	1
+vxs_DOSBase	rs.l	1
+vxs_OwnSock	rs.l	1		; we opened vxs_SocketBase
+vxs_Ctrl		rs.l	1		; control socket, -1 none
+vxs_Data		rs.l	1		; data socket, -1 none
+vxs_Listen	rs.l	1		; PORT: listening socket, -1 none
+vxs_Addr		rs.l	1		; the server's IPv4 address
+vxs_Local	rs.l	1		; ours (on the control connection)
+vxs_Type		rs.l	1		; TYPE sent: 'A', 'I' or 0
+vxs_CPos		rs.l	1		; control read buffer: position,
+vxs_CEnd		rs.l	1		; end of the data
+vxs_DBuf		rs.l	1		; data buffer (DBUF_SIZE), 0 until used
+vxs_LPos		rs.l	1		; listing lines: position in vxs_DBuf,
+vxs_LEnd		rs.l	1		; end
+vxs_Hook		rs.l	1		; the data hook of the transfer
+vxs_File		rs.l	1		; VxGetFile/VxPutFile: the DOS file
+vxs_CR		rs.l	1		; ASCII fetch: a CR held back
+vxs_Mode		rs.l	1		; VxList mode
+vxs_Tick		rs.l	1		; progress: last call (ticks)
+vxs_FileDate	rs.l	1		; VxGetFile: the remote file's date
+vxs_InFeat	rs.l	1		; FEAT's reply being read
+vxs_Sink		rs.l	1		; Xfer: the data's routine
+vxs_Now		rs.l	1		; VxList: the time (dates without year)
+vxs_SockAddr	rs.b	16
+vxs_AddrLen	rs.l	1
+vxs_FdSet	rs.l	8		; 256 sockets
+vxs_Timeval	rs.l	2
+vxs_Entry	rs.b	VXE_SIZEOF
+vxs_Cmd		rs.b	LINE_MAX+16	; a command being sent
+vxs_Line		rs.b	LINE_MAX	; a reply / listing line read
+vxs_CBuf		rs.b	CBUF_SIZE
+vxs_LBuf		rs.b	LINE_MAX	; a listing line
+VXS_SIZEOF	rs.b	0
 
 ; library calls (a6 loaded from the session)
 EXEC	MACRO
-	move.l	vs_SysBase(a4),a6
+	move.l	vxs_SysBase(a4),a6
 	jsr	_LVO\1(a6)
 	ENDM
 DOS	MACRO
-	move.l	vs_DOSBase(a4),a6
+	move.l	vxs_DOSBase(a4),a6
 	jsr	_LVO\1(a6)
 	ENDM
 SOCK	MACRO
-	move.l	vs_SocketBase(a4),a6
+	move.l	vxs_SocketBase(a4),a6
 	jsr	_LVO\1(a6)
 	ENDM
 SETERR	MACRO
-	move.l	#\1,vs_Error(a4)
+	move.l	#\1,vxs_Error(a4)
 	ENDM
 
 	ENDC	; VXLIB_I

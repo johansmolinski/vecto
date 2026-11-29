@@ -15,7 +15,7 @@
 ;--------------------------------------------------------------------
 ; SesConnect - connect and read the greeting
 ; In:  a1 = host, d0 = port (0: 21)
-; Out: d0 = 1 if ok (vs_Error)
+; Out: d0 = 1 if ok (vxs_Error)
 ;--------------------------------------------------------------------
 SesConnect:
 	movem.l	d2/a2,-(sp)
@@ -24,12 +24,12 @@ SesConnect:
 	bne.s	.p
 	moveq	#21,d2
 .p:	bsr	SesClose
-	clr.l	vs_Error(a4)
-	clr.l	vs_Features(a4)
-	clr.l	vs_Type(a4)
-	move.l	d2,vs_Port(a4)
+	clr.l	vxs_Error(a4)
+	clr.l	vxs_Features(a4)
+	clr.l	vxs_Type(a4)
+	move.l	d2,vxs_Port(a4)
 	move.l	a2,a0			; the host, for the program
-	lea	vs_Host(a4),a1
+	lea	vxs_Host(a4),a1
 	move.w	#254,d0
 .c:	move.b	(a0)+,(a1)+
 	dbeq	d0,.c
@@ -37,17 +37,17 @@ SesConnect:
 	move.l	a2,a0
 	move.l	d2,d0
 	jsr	NetConnect
-	move.l	d0,vs_Ctrl(a4)
+	move.l	d0,vxs_Ctrl(a4)
 	bmi.s	.fail
 	moveq	#16,d0			; our address (for PORT)
-	move.l	d0,vs_AddrLen(a4)
-	move.l	vs_Ctrl(a4),d0
-	lea	vs_SockAddr(a4),a0
-	lea	vs_AddrLen(a4),a1
+	move.l	d0,vxs_AddrLen(a4)
+	move.l	vxs_Ctrl(a4),d0
+	lea	vxs_SockAddr(a4),a0
+	lea	vxs_AddrLen(a4),a1
 	SOCK	getsockname
-	move.l	vs_SockAddr+4(a4),vs_Local(a4)
+	move.l	vxs_SockAddr+4(a4),vxs_Local(a4)
 	moveq	#1,d0
-	move.l	d0,vs_Connected(a4)
+	move.l	d0,vxs_Connected(a4)
 .greet:	bsr	ReadReply
 	beq.s	.close
 	cmp.l	#120,d0			; "ready in a moment"
@@ -103,14 +103,14 @@ SesLogin:
 .fail:	moveq	#0,d0
 	bra.s	.x
 .in:	moveq	#1,d0			; what it can do
-	move.l	d0,vs_InFeat(a4)
+	move.l	d0,vxs_InFeat(a4)
 	lea	CFeat(pc),a0
 	suba.l	a1,a1
 	bsr	Cmd
-	clr.l	vs_InFeat(a4)
-	tst.l	vs_Connected(a4)
+	clr.l	vxs_InFeat(a4)
+	tst.l	vxs_Connected(a4)
 	beq.s	.fail
-	clr.l	vs_Error(a4)
+	clr.l	vxs_Error(a4)
 	moveq	#1,d0
 .x:	movem.l	(sp)+,a2-a3
 	rts
@@ -142,7 +142,7 @@ SesCommand:
 ; SesQuit - QUIT and close
 ;--------------------------------------------------------------------
 SesQuit:
-	tst.l	vs_Connected(a4)
+	tst.l	vxs_Connected(a4)
 	beq.s	.x
 	lea	CQuit(pc),a0
 	suba.l	a1,a1
@@ -153,15 +153,15 @@ SesQuit:
 
 ; SesClose - close every socket (safe when there are none)
 SesClose:
-	lea	vs_Data(a4),a0
+	lea	vxs_Data(a4),a0
 	jsr	CloseSock
-	lea	vs_Listen(a4),a0
+	lea	vxs_Listen(a4),a0
 	jsr	CloseSock
-	lea	vs_Ctrl(a4),a0
+	lea	vxs_Ctrl(a4),a0
 	jsr	CloseSock
-	clr.l	vs_Connected(a4)
-	clr.l	vs_CPos(a4)
-	clr.l	vs_CEnd(a4)
+	clr.l	vxs_Connected(a4)
+	clr.l	vxs_CPos(a4)
+	clr.l	vxs_CEnd(a4)
 	rts
 
 ;--------------------------------------------------------------------
@@ -178,7 +178,7 @@ SesSize:
 	bsr	Cmd
 	cmp.l	#213,d0
 	bne.s	.no
-	lea	vs_Reply+4(a4),a0
+	lea	vxs_Reply+4(a4),a0
 	jsr	ParseNum
 	tst.l	d1
 	bne.s	.x
@@ -195,14 +195,14 @@ SesTime:
 	bsr	Cmd
 	cmp.l	#213,d0
 	bne.s	.no
-	lea	vs_Reply+4(a4),a0
+	lea	vxs_Reply+4(a4),a0
 	jmp	ParseMdtm
 .no:	moveq	#0,d0
 	rts
 
 ;--------------------------------------------------------------------
-; SesPwd - the current directory (PWD) into vs_Pwd
-; Out: d0 = vs_Pwd or 0
+; SesPwd - the current directory (PWD) into vxs_Pwd
+; Out: d0 = vxs_Pwd or 0
 ;--------------------------------------------------------------------
 SesPwd:
 	lea	CPwd(pc),a0
@@ -210,12 +210,12 @@ SesPwd:
 	bsr	Cmd
 	cmp.l	#257,d0
 	bne.s	.no
-	lea	vs_Reply+4(a4),a0	; 257 "/the/path" is current
+	lea	vxs_Reply+4(a4),a0	; 257 "/the/path" is current
 .q:	move.b	(a0)+,d0
 	beq.s	.no
 	cmp.b	#'"',d0
 	bne.s	.q
-	lea	vs_Pwd(a4),a1
+	lea	vxs_Pwd(a4),a1
 	move.w	#1022,d1
 .c:	move.b	(a0)+,d0
 	beq.s	.end
@@ -226,7 +226,7 @@ SesPwd:
 .put:	move.b	d0,(a1)+
 	dbf	d1,.c
 .end:	clr.b	(a1)
-	lea	vs_Pwd(a4),a0
+	lea	vxs_Pwd(a4),a0
 	move.l	a0,d0
 	rts
 .no:	moveq	#0,d0
@@ -238,7 +238,7 @@ SesPwd:
 ; Out: d0 = 1 if ok
 ;--------------------------------------------------------------------
 SetType:
-	cmp.l	vs_Type(a4),d0
+	cmp.l	vxs_Type(a4),d0
 	beq.s	.ok
 	move.l	d0,-(sp)
 	move.b	d0,-(sp)		; the argument: "A" or "I"
@@ -250,7 +250,7 @@ SetType:
 	move.l	(sp)+,d1
 	cmp.l	#200,d0
 	bne.s	.no
-	move.l	d1,vs_Type(a4)
+	move.l	d1,vxs_Type(a4)
 .ok:	moveq	#1,d0
 	rts
 .no:	SETERR	VXERR_REFUSED
@@ -260,7 +260,7 @@ SetType:
 ;--------------------------------------------------------------------
 ; Cmd - send a command and read its reply
 ; In:  a0 = the command, a1 = its argument or 0
-; Out: d0 = the reply code, 0 if the connection failed (vs_Error)
+; Out: d0 = the reply code, 0 if the connection failed (vxs_Error)
 ;--------------------------------------------------------------------
 Cmd:
 	bsr.s	SendCmd
@@ -272,14 +272,14 @@ Cmd:
 ;--------------------------------------------------------------------
 ; SendCmd - send "command argument" CR LF
 ; In:  a0 = the command, a1 = its argument or 0
-; Out: d0 = 1 if sent (vs_Error)
+; Out: d0 = 1 if sent (vxs_Error)
 ;--------------------------------------------------------------------
 SendCmd:
-	tst.l	vs_Connected(a4)
+	tst.l	vxs_Connected(a4)
 	beq.s	.noconn
 	movem.l	a2-a3,-(sp)
 	move.l	a1,a3
-	lea	vs_Cmd(a4),a2
+	lea	vxs_Cmd(a4),a2
 	move.w	#LINE_MAX-1,d1
 	bsr.s	CopyCmd
 	move.l	a3,d0
@@ -292,10 +292,10 @@ SendCmd:
 	bmi.s	.bad
 	move.b	#13,(a1)+		; (a1: the end)
 	move.b	#10,(a1)+
-	lea	vs_Cmd(a4),a0
+	lea	vxs_Cmd(a4),a0
 	move.l	a1,d1
 	sub.l	a0,d1
-	move.l	vs_Ctrl(a4),d0
+	move.l	vxs_Ctrl(a4),d0
 	jmp	SendAll
 .bad:	SETERR	VXERR_URL		; (CR/LF in it, or too long)
 	moveq	#0,d0
@@ -326,14 +326,14 @@ CopyCmd:
 
 ;--------------------------------------------------------------------
 ; ReadReply - read a reply (all its lines)
-; Out: d0 = its code (vs_Code), 0 if the connection failed (vs_Error,
+; Out: d0 = its code (vxs_Code), 0 if the connection failed (vxs_Error,
 ;      and the connection is closed)
 ;--------------------------------------------------------------------
 ReadReply:
 	move.l	d2,-(sp)
 .first:	bsr	GetLine
 	bmi.s	.fail
-	lea	vs_Line(a4),a0		; "nnn " or "nnn-"
+	lea	vxs_Line(a4),a0		; "nnn " or "nnn-"
 	bsr	Code3
 	beq.s	.first			; (not a reply line: skip it)
 	move.l	d0,d2
@@ -341,13 +341,13 @@ ReadReply:
 	bne.s	.done
 .more:	bsr	GetLine			; until "nnn " with the same code
 	bmi.s	.fail
-	lea	vs_Line(a4),a0
+	lea	vxs_Line(a4),a0
 	bsr	Code3
 	cmp.l	d2,d0
 	bne.s	.more
 	cmp.b	#'-',3(a0)
 	beq.s	.more
-.done:	move.l	d2,vs_Code(a4)
+.done:	move.l	d2,vxs_Code(a4)
 	cmp.l	#150,d2			; "(12345 bytes)": the size
 	bne.s	.ok
 	bsr	BytesInReply
@@ -355,7 +355,7 @@ ReadReply:
 .x:	movem.l	(sp)+,d2
 	rts
 .fail:	bsr	SesClose
-	clr.l	vs_Code(a4)
+	clr.l	vxs_Code(a4)
 	moveq	#0,d0
 	bra.s	.x
 
@@ -385,29 +385,29 @@ Code3:	move.l	d2,-(sp)
 	tst.l	d0
 	rts
 
-; GetLine - the next line into vs_Line (and vs_Reply, and to the
+; GetLine - the next line into vxs_Line (and vxs_Reply, and to the
 ; program's hook).  Out: d0 = length, -1 if the connection ended
 GetLine:
-	lea	vs_Line(a4),a1
+	lea	vxs_Line(a4),a1
 	move.l	#LINE_MAX,d0
 	jsr	CtrlReadLine
 	tst.l	d0
 	bmi.s	.x
 	move.l	d0,-(sp)
-	lea	vs_Line(a4),a0
-	lea	vs_Reply(a4),a1
+	lea	vxs_Line(a4),a0
+	lea	vxs_Reply(a4),a1
 	move.w	#510,d0
 .c:	move.b	(a0)+,(a1)+
 	dbeq	d0,.c
 	clr.b	(a1)
-	tst.l	vs_InFeat(a4)
+	tst.l	vxs_InFeat(a4)
 	beq.s	.nf
 	bsr	FeatLine
-.nf:	move.l	vs_ReplyHook(a4),d0
+.nf:	move.l	vxs_ReplyHook(a4),d0
 	beq.s	.nh
 	move.l	d0,a6
 	move.l	a4,a0
-	lea	vs_Line(a4),a1
+	lea	vxs_Line(a4),a1
 	jsr	(a6)
 .nh:	move.l	(sp)+,d0
 .x:	rts
@@ -415,7 +415,7 @@ GetLine:
 ; FeatLine - a line of FEAT's reply: " MLST type*;size*;", " SIZE" ...
 FeatLine:
 	movem.l	d2/a2,-(sp)
-	lea	vs_Line(a4),a0
+	lea	vxs_Line(a4),a0
 	cmp.b	#' ',(a0)
 	bne.s	.x
 	jsr	SkipSp
@@ -430,7 +430,7 @@ FeatLine:
 	move.l	(sp)+,a1
 	tst.l	d0
 	beq.s	.n
-	or.l	d2,vs_Features(a4)
+	or.l	d2,vxs_Features(a4)
 .n:	tst.b	(a1)+
 	bne.s	.n
 	bra.s	.f
@@ -446,11 +446,11 @@ FeatTab:	dc.b	VXC_MLSD,"MLST",0
 		dc.b	0
 	even
 
-; BytesInReply - "150 ... (12345 bytes)": vs_Total, if not known
+; BytesInReply - "150 ... (12345 bytes)": vxs_Total, if not known
 BytesInReply:
-	tst.l	vs_Total(a4)
+	tst.l	vxs_Total(a4)
 	bpl.s	.x
-	lea	vs_Reply(a4),a0
+	lea	vxs_Reply(a4),a0
 .l:	move.b	(a0)+,d0
 	beq.s	.x
 	cmp.b	#'(',d0
@@ -460,5 +460,5 @@ BytesInReply:
 	beq.s	.l
 	cmp.b	#' ',(a0)
 	bne.s	.l
-	move.l	d0,vs_Total(a4)
+	move.l	d0,vxs_Total(a4)
 .x:	rts

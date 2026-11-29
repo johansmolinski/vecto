@@ -167,31 +167,31 @@ LVxNewSession:
 	movem.l	d2/a4-a6,-(sp)
 	move.l	a6,a5
 	move.l	d0,d2
-	move.l	#VS_SIZEOF,d0
+	move.l	#VXS_SIZEOF,d0
 	move.l	#MEMF_ANY!MEMF_CLEAR,d1
 	move.l	vb_SysBase(a5),a6
 	jsr	_LVOAllocVec(a6)
 	tst.l	d0
 	beq.s	.x
 	move.l	d0,a4
-	move.l	vb_SysBase(a5),vs_SysBase(a4)
-	move.l	vb_DOSBase(a5),vs_DOSBase(a4)
+	move.l	vb_SysBase(a5),vxs_SysBase(a4)
+	move.l	vb_DOSBase(a5),vxs_DOSBase(a4)
 	moveq	#-1,d0
-	move.l	d0,vs_Ctrl(a4)
-	move.l	d0,vs_Data(a4)
-	move.l	d0,vs_Listen(a4)
-	move.l	d0,vs_Total(a4)
+	move.l	d0,vxs_Ctrl(a4)
+	move.l	d0,vxs_Data(a4)
+	move.l	d0,vxs_Listen(a4)
+	move.l	d0,vxs_Total(a4)
 	moveq	#DEF_TIMEOUT,d0
-	move.l	d0,vs_Timeout(a4)
-	move.l	d2,vs_SocketBase(a4)
+	move.l	d0,vxs_Timeout(a4)
+	move.l	d2,vxs_SocketBase(a4)
 	bne.s	.ok
 	lea	SockName(pc),a1
 	moveq	#4,d0
 	jsr	_LVOOpenLibrary(a6)
-	move.l	d0,vs_SocketBase(a4)
+	move.l	d0,vxs_SocketBase(a4)
 	beq.s	.fail
 	moveq	#1,d0
-	move.l	d0,vs_OwnSock(a4)
+	move.l	d0,vxs_OwnSock(a4)
 .ok:	move.l	a4,d0
 .x:	movem.l	(sp)+,d2/a4-a6
 	rts
@@ -207,13 +207,13 @@ LVxFreeSession:
 	movem.l	d2-d7/a2-a6,-(sp)
 	move.l	a0,a4
 	jsr	SesClose
-	move.l	vs_DBuf(a4),d0
+	move.l	vxs_DBuf(a4),d0
 	beq.s	.nb
 	move.l	d0,a1
 	EXEC	FreeVec
-.nb:	tst.l	vs_OwnSock(a4)
+.nb:	tst.l	vxs_OwnSock(a4)
 	beq.s	.ns
-	move.l	vs_SocketBase(a4),a1
+	move.l	vxs_SocketBase(a4),a1
 	EXEC	CloseLibrary
 .ns:	move.l	a4,a1
 	EXEC	FreeVec
