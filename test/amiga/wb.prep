@@ -1,0 +1,8 @@
+#!/bin/sh
+# icon for wb.script: Vectro started from Workbench, settings as tool types
+d="$(dirname "$0")/../.."
+exec python3 "${VELOX:-$d/../velox}/tools/mkicon.py" "$d/gfx/icon-mwb.png" "$1/Vectro.info" \
+	"LOG=VECTRO:r/wb.log" \
+	"URL=ftp://127.0.0.1:2121/pub/aminet/" \
+	"DRAWER=VECTRO:r/wbdrawer" \
+	"PUBSCREEN=NoSuchScreen"

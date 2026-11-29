@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Host side of wb.script: quit the first run; the Workbench run fetches
+a file with the settings of its tool types, then quits."""
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "velox", "test"))
+from xdrive import Amiga, wait_log  # noqa: E402
+
+r = sys.argv[1]
+out = open(os.path.join(r, "wb.driver"), "w")
+
+
+def step(msg):
+    out.write(msg + "\n")
+    out.flush()
+
+
+try:
+    a = Amiga()
+    wait_log(os.path.join(r, "warm.log"), "lpath")
+    time.sleep(1)
+    a.key("amiga+q")
+    step("first run quit")
+    log = os.path.join(r, "wb.log")
+    lines = wait_log(log, "rpath /pub/aminet")
+    if "lpath VECTRO:r/wbdrawer" not in lines:
+        raise AssertionError("DRAWER tool type not used: %r" % lines)
+    step("tool types used")
+    a.key("Down", 2)                 # util/, game.lha
+    wait_log(log, "sel game.lha")
+    a.key("Return")
+    wait_log(log, "status 1 file fetched")
+    step("fetched game.lha")
+    a.key("amiga+q")
+    step("ok")
+except Exception as e:
+    step("FAIL " + repr(e))
+    try:
+        Amiga().key("amiga+q")
+    except Exception:
+        pass

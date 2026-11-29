@@ -86,13 +86,13 @@ GuiMain:
 	bsr	NewList
 	lea	g_LSide+sd_List(a4),a0
 	bsr	NewList
+	bsr	Settings		; the drawer, the site, the sites
 	move.l	g_Args+ARG_LOG(a4),d1	; LOG=: events, for tests
 	beq.s	.nolog
 	move.l	#MODE_NEWFILE,d2
 	DOS	Open
 	move.l	d0,g_LogFH(a4)
 .nolog:	moveq	#RC_FAIL,d2
-	bsr	Settings		; the drawer, the site, the sites
 	bsr	OpenWin
 	beq.s	.close
 	move.l	g_Sess(a4),a0		; the window answers during waits
@@ -293,7 +293,18 @@ Settings:
 	move.l	d0,a0
 	lea	g_Title(a4),a1		; (kept until the screen is locked)
 	jsr	StrCopy
-.t3:	move.l	d3,a0
+.t3:	move.l	do_ToolTypes(a3),a0	; LOG (tests)
+	lea	TtLog(pc),a1
+	move.l	g_IconBase(a4),a6
+	jsr	_LVOFindToolType(a6)
+	tst.l	d0
+	beq.s	.t4
+	move.l	d0,a0
+	lea	g_Ask(a4),a1
+	jsr	StrCopy
+	lea	g_Ask(a4),a0
+	move.l	a0,g_Args+ARG_LOG(a4)
+.t4:	move.l	d3,a0
 	move.l	g_IconBase(a4),a6
 	jsr	_LVOFreeDiskObject(a6)
 .noicon:
@@ -313,6 +324,7 @@ VarSites:	dc.b	"Vectro/Sites",0
 TtUrl:		dc.b	"URL",0
 TtDrawer:	dc.b	"DRAWER",0
 TtScreen:	dc.b	"PUBSCREEN",0
+TtLog:		dc.b	"LOG",0
 	even
 
 ; GetEnv - variable a0 into a1 (PATH_MAX), if it is set

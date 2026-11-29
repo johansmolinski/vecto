@@ -58,6 +58,21 @@ for want in ("Active mode", "Passive mode", "Unknown command: bogus", "200 NOOP 
         fail.append(f"script2: no {want!r}")
 if "Not connected" in s2:
     fail.append("script2: went on after the failure")
+rc("files", 0)
+same(os.path.join(d, "files", "game.lha"), data(1234, 5))
+same(os.path.join(d, "files", "tool.lha"), data(20000, 11))
+rc("putall", 0)
+same(os.path.join(root, "incoming", "updir", "sub", "two.txt"), b"two\n")
+rc("typea", 0)
+if "TYPE A" not in open(os.path.join(d, "..", "ftp2121.log")).read():
+    fail.append("typea: no TYPE A")
+rc("local", 0)
+loc = out("local")
+if "game.lha" not in loc or "tool.lha" not in loc or "shell-command-ran" not in loc:
+    fail.append(f"local: {loc!r}")
+dt = out("date").strip()
+if not dt.startswith("28-Nov-26 "):
+    fail.append(f"date: the file's date is {dt!r}, not the server's")
 rc("resume", 0)
 same(os.path.join(t, "partial.bin"), data(300000))
 log = open(os.path.join(d, "..", "ftp2121.log")).read().splitlines()

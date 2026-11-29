@@ -1,0 +1,18 @@
+; wb: Vectro from Workbench with tool types (wb.host, wb.prep); the
+; window must give back all its memory
+Echo >VECTRO:r/wb.txt "wb"
+MakeDir VECTRO:r/wbdrawer
+Copy VECTRO:Vectro VECTRO:t/Vectro
+Copy VECTRO:vectro.library VECTRO:t/vectro.library
+Echo >VECTRO:r/wb.start ""
+; a first run (fonts, libraries, the CLI slot are not counted)
+VECTRO:Vectro GUI LOG=VECTRO:r/warm.log
+Avail >NIL: FLUSH
+Echo >>VECTRO:r/wb.txt "mem_before " NOLINE
+Avail >>VECTRO:r/wb.txt TOTAL
+VECTRO:wbrun VECTRO:t/Vectro
+Echo >>VECTRO:r/wb.txt "exit rc=$RC"
+Avail >NIL: FLUSH
+Echo >>VECTRO:r/wb.txt "mem_after " NOLINE
+Avail >>VECTRO:r/wb.txt TOTAL
+Echo >>VECTRO:r/wb.txt "done"

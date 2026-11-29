@@ -45,6 +45,9 @@ if [ ! -d "$SYS" ]; then
 	done
 fi
 
+# wbrun (Velox's): starts a program as Workbench does
+cp "$VELOX/build/wbrun" "$B/wbrun"
+
 # the FTP root: a fresh copy, generated files, fixed dates
 rm -rf "$B/ftproot"
 cp -r "$ROOT/test/ftproot" "$B/ftproot"
