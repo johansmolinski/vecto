@@ -10,8 +10,8 @@ Kurz:         FTP-Client und Bibliothek in 68k-Assembler
 Vecto is an FTP client for classic AmigaOS, written entirely in 68k
 assembly: a Shell command for scripts and quick jobs, an interactive
 session like the classic ftp, and a Workbench program with the
-server's files and a local drawer side by side. The program is about
-20 KB, its engine, vecto.library, about 8 KB; it runs on a 68000.
+server's files and a local drawer side by side. Its engine is a
+shared library, vecto.library, and it runs on a 68000.
 
 Features
 --------

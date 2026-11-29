@@ -7,11 +7,6 @@ a local drawer side by side. The FTP engine is a shared library,
 `vecto.library`, which the web browser [Velox](../velox) uses for its
 `ftp://` pages too.
 
-| File             | Size     |
-|------------------|----------|
-| `Vecto`         | ~20 KB   |
-| `vecto.library` | ~8 KB    |
-
 ## What you need
 
 - A 68000 or better, Kickstart 2.04 or newer (tested on 3.1, on an
