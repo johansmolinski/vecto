@@ -29,6 +29,10 @@ one = open(os.path.join(d, "..", "ftp2124.log")).read()
 if "(refused: one connection)" not in one:
     print("2124: no second connection tried")
     fail = True
+idle = open(os.path.join(d, "..", "ftp2125.log")).read()
+if "(idle: closed)" not in idle or idle.count("USER anonymous") != 2:
+    print("2125: not connected again after the idle close:", idle)
+    fail = True
 if "exit rc=0" not in open(r).read():
     print("exit:", open(r).read())
     fail = True

@@ -272,7 +272,8 @@ Cmd:
 ;--------------------------------------------------------------------
 ; SendCmd - send "command argument" CR LF
 ; In:  a0 = the command, a1 = its argument or 0
-; Out: d0 = 1 if sent (vxs_Error)
+; Out: d0 = 1 if sent (vxs_Error; if sending failed, the connection is
+;      closed)
 ;--------------------------------------------------------------------
 SendCmd:
 	tst.l	vxs_Connected(a4)
@@ -296,7 +297,12 @@ SendCmd:
 	move.l	a1,d1
 	sub.l	a0,d1
 	move.l	vxs_Ctrl(a4),d0
-	jmp	SendAll
+	jsr	SendAll
+	tst.l	d0
+	bne.s	.sent
+	bsr	SesClose		; (gone, or the line half sent)
+	moveq	#0,d0
+.sent:	rts
 .bad:	SETERR	VXERR_URL		; (CR/LF in it, or too long)
 	moveq	#0,d0
 	rts
@@ -327,7 +333,9 @@ CopyCmd:
 ;--------------------------------------------------------------------
 ; ReadReply - read a reply (all its lines)
 ; Out: d0 = its code (vxs_Code), 0 if the connection failed (vxs_Error,
-;      and the connection is closed)
+;      and the connection is closed).  421 (the server closes the
+;      connection: an idle timeout, too many users) is such a failure:
+;      VXERR_REFUSED, the server's words in vxs_Reply, vxs_Code 421.
 ;--------------------------------------------------------------------
 ReadReply:
 	move.l	d2,-(sp)
@@ -348,6 +356,8 @@ ReadReply:
 	cmp.b	#'-',3(a0)
 	beq.s	.more
 .done:	move.l	d2,vxs_Code(a4)
+	cmp.l	#421,d2			; closing the connection
+	beq.s	.gone
 	cmp.l	#150,d2			; "(12345 bytes)": the size
 	bne.s	.ok
 	bsr	BytesInReply
@@ -356,6 +366,10 @@ ReadReply:
 	rts
 .fail:	bsr	SesClose
 	clr.l	vxs_Code(a4)
+	moveq	#0,d0
+	bra.s	.x
+.gone:	bsr	SesClose
+	SETERR	VXERR_REFUSED
 	moveq	#0,d0
 	bra.s	.x
 

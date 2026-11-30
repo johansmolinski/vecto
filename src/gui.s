@@ -21,6 +21,7 @@
 	xref	GetFile,PutFile,GetTree,PutTree,XferStart,ProgText,DoneText
 	xref	RemoteJoin,LocalJoin,BaseName
 	xref	BgInit,BgQueue,BgStop,BgEnd,BgSigs,BgIdle,BgCount,StrSame
+	xref	Revive,Fresh,Used
 
 MI_CONNECT	equ	1
 MI_DISCONNECT	equ	2
@@ -109,6 +110,8 @@ GuiMain:
 	jsr	XferStart
 	lea	GuiProg(pc),a0
 	move.l	a0,g_ProgFn(a4)
+	lea	Status(pc),a0
+	move.l	a0,g_SayFn(a4)
 	bsr	LocalRead
 	lea	MsgHello(pc),a0
 	bsr	Status
@@ -1894,6 +1897,8 @@ ConnectSite:
 	bsr	Status
 	bra	.x
 .ok:	clr.l	g_OneConn(a4)		; (a new site: two connections tried)
+	clr.l	g_Linked(a4)
+	clr.b	g_RPath(a4)
 	bsr	Busy
 	lea	g_Status(a4),a1		; "Connecting to host..."
 	lea	MsgConnecting(pc),a0
@@ -1927,6 +1932,9 @@ ConnectSite:
 	VX	VxLogin
 	tst.l	d0
 	beq.s	.err
+	moveq	#1,d0			; (lost later: made again)
+	move.l	d0,g_Linked(a4)
+	jsr	Used
 	lea	g_Url+vxu_Path(a4),a0	; its directory
 	tst.b	(a0)
 	beq.s	.list
@@ -1969,6 +1977,7 @@ SRnto:		dc.b	"RNTO ",0
 
 ; Disconnect - QUIT, the list emptied
 Disconnect:
+	clr.l	g_Linked(a4)
 	move.l	g_Sess(a4),a0
 	VX	VxQuit
 	lea	g_RSide(a4),a0
@@ -1991,8 +2000,9 @@ MsgDisconnected:	dc.b	"Disconnected",0
 
 ; Reload - both lists again
 Reload:	bsr	LocalRead
-	move.l	g_Sess(a4),a0
-	tst.l	vxs_Connected(a0)
+	tst.l	g_Linked(a4)
+	beq.s	.x
+	bsr	Online
 	beq.s	.x
 	bra	RemoteRead
 .x:	rts
@@ -2084,8 +2094,9 @@ RemoteGo:
 	move.l	a0,a1
 	lea	SCwd(pc),a0
 RemoteCmd:
-	move.l	g_Sess(a4),a6
-	tst.l	vxs_Connected(a6)
+	movem.l	a0-a1,-(sp)
+	bsr	Online
+	movem.l	(sp)+,a0-a1
 	beq.s	.x
 	bsr	Command
 	beq.s	.err
@@ -2331,11 +2342,25 @@ MsgFetched:	dc.b	" fetched, ",0
 MsgSent:	dc.b	" sent, ",0
 	even
 
-; Online - connected?  Else the status says so.  Out: d0 = 1 if so
-Online:	move.l	g_Sess(a4),a0
-	tst.l	vxs_Connected(a0)
+; Online - connected?  A connection the server closed meanwhile (an
+; idle timeout) is made again (Revive).  Else the status says why.
+; Out: d0 = 1 if connected
+Online:	jsr	Fresh			; (used a moment ago)
 	bne.s	.yes
-	lea	MsgOffline(pc),a0
+	tst.l	g_Linked(a4)
+	beq.s	.off
+	bsr	Busy
+	lea	g_RPath(a4),a0
+	jsr	Revive
+	move.l	d0,-(sp)
+	bsr	Idle
+	move.l	(sp)+,d0
+	bne.s	.yes
+	suba.l	a0,a0
+	bsr	StatusError
+	moveq	#0,d0
+	rts
+.off:	lea	MsgOffline(pc),a0
 	bsr	Status
 	moveq	#0,d0
 	rts
@@ -2371,8 +2396,7 @@ Done:	move.l	a0,a1
 ;--------------------------------------------------------------------
 FgJob:	movem.l	d2/a2,-(sp)
 	move.l	a0,a2
-	move.l	g_Sess(a4),a0
-	tst.l	vxs_Connected(a0)
+	tst.l	g_Linked(a4)
 	beq	.other
 	move.l	g_Url+vxu_Port(a4),d0
 	cmp.l	j_Url+vxu_Port(a2),d0
@@ -2383,6 +2407,8 @@ FgJob:	movem.l	d2/a2,-(sp)
 	bne	.other
 	moveq	#1,d0			; from now on: here
 	move.l	d0,g_OneConn(a4)
+	bsr	Online
+	beq.s	.lost
 	bsr	Busy
 	moveq	#0,d2			; 1: gone to its directory
 	lea	j_RDir(a2),a0
@@ -2432,7 +2458,7 @@ FgJob:	movem.l	d2/a2,-(sp)
 	bra.s	.fail
 .other:	move.l	g_Sess(a4),a0		; "name: Not connected"
 	move.l	#VXERR_NOCONN,vxs_Error(a0)
-	lea	j_Name(a2),a0
+.lost:	lea	j_Name(a2),a0
 .fail:	move.l	a0,g_ProgName(a4)
 	moveq	#1,d0
 	move.l	d0,g_Failed(a4)
@@ -2510,13 +2536,17 @@ DoRename:
 	move.l	#PATH_MAX-1,d0
 	bsr	AskString
 	beq.s	.x
-	lea	SRnfr(pc),a0
+	bsr	Online			; (asked a while: checked again)
+	beq.s	.x
+	lea	SRnfr(pc),a0		; (RNTO next: nothing between)
 	lea	dr_Name(a2),a1
 	bsr	Command
 	beq.s	.err
 	lea	SRnto(pc),a0
 	lea	g_Ask(a4),a1
-	bsr	RemoteCmd
+	bsr	Command
+	beq.s	.err
+	bsr	RemoteRead
 	bra.s	.x
 .err:	suba.l	a0,a0
 	bsr	StatusError
@@ -2837,7 +2867,9 @@ Again:	movem.l	d2-d4/a2-a3,-(sp)
 	bne.s	.r
 	bsr	LocalRead
 	bra.s	.find
-.r:	bsr	RemoteRead
+.r:	bsr	Online
+	beq	.x
+	bsr	RemoteRead
 .find:	moveq	#-1,d4			; that name again
 	tst.b	(sp)
 	beq.s	.set

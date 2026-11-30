@@ -41,7 +41,9 @@ non-blocking; every wait goes through `WaitSock`:
 
 A stopped transfer closes the data connection, sends ABOR and reads
 its replies (426 then 226, or one 226), keeping the error. If the
-control connection fails, the session is closed and can connect again.
+control connection fails (a send or a read fails, or the server says
+421, as it does after an idle timeout), the session is closed and can
+connect again.
 
 ## Data connections
 
@@ -100,6 +102,15 @@ covers the formats.
   process changes under Forbid before signalling the window. Ctrl-C to
   the process stops it. It ends when the queue is empty (QUIT first),
   in Forbid, so the window can wait for it before quitting.
+- Lost connections (`Revive`, xfer.s): servers close idle control
+  connections (421, or silently). Before a remote action of the user
+  (the session's `Need`, the window's `Online`), a connection unused
+  for 5 s is asked with NOOP (10 s for the reply); one found closed is
+  made again if the user had connected (`g_Linked`): the same login
+  (`g_Url`, a password asked once is kept), then back to `g_RPath`
+  (the window's from its listings, the session's from PWD after each
+  cd). Checking first rather than retrying after a failure keeps a
+  transfer or RNFR/RNTO from starting on a dead connection.
 - A server that refuses the second connection (a limit per address
   is common) gets the job back: the window makes it on its own
   connection (going to the job's directory and back), and makes the

@@ -267,6 +267,8 @@ Vecto asks a server what it can do (FEAT) and uses the best it offers:
 
 Active mode (PORT) is there for servers that need it; behind a NAT router it does not work.
 
+Servers close connections left idle for a while (often a few minutes). Vecto then connects again when you next do something, in the window or the session: it logs in as before and goes back to the directory you were in ("Reconnecting to host..."). A connection unused for a few seconds is checked first (NOOP), so nothing is sent to one that is gone.
+
 @endnode
 
 @node Library "vecto.library"

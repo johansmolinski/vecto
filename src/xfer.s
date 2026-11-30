@@ -9,7 +9,7 @@
 	xdef	GetFile,PutFile,GetTree,PutTree,GetPattern,PutPattern
 	xdef	ProgHook,Ticks,BaseName,RemoteJoin,LocalJoin,UDiv32
 	xdef	CheckBreak,IsPattern,XferStart,Rate,StarPattern,Percent
-	xdef	ProgText,DoneText
+	xdef	ProgText,DoneText,Revive,Fresh,Used
 
 	xref	ReadRemoteDir,ReadLocalDir,FreeDir,DirNext,StrCopy,StrLen
 	xref	FmtNum,FmtSize,ErrorMsg
@@ -143,6 +143,122 @@ Ticks:	lea	-12(sp),sp
 	mulu.w	#3000,d0
 	add.l	8(sp),d0
 	lea	12(sp),sp
+	rts
+
+;--------------------------------------------------------------------
+; Revive - before a remote action of the user: the connection checked,
+; and made again if the server closed it (servers close idle ones).
+; One unused for IDLE_CHECK seconds is asked first (NOOP: a 421, an
+; error or no reply within NOOP_WAIT seconds closes it).  A closed one,
+; if the user had connected (g_Linked), is connected again: logged in
+; as before (g_Url) and back in its directory (g_SayFn says so first)
+; In:  a0 = the remote directory to go back to ("": g_Url's)
+; Out: d0 = 1 if connected, else 0 (vxs_Error: VXERR_NOCONN if the
+;      user had not connected)
+;--------------------------------------------------------------------
+Revive:
+	movem.l	a2-a3,-(sp)
+	move.l	a0,a3
+	move.l	g_Sess(a4),a2
+	bsr	Fresh
+	bne	.ok
+	tst.l	vxs_Connected(a2)
+	beq.s	.lost
+	move.l	vxs_Timeout(a2),-(sp)	; (gone without a word: no long wait)
+	moveq	#NOOP_WAIT,d0
+	move.l	d0,vxs_Timeout(a2)
+	move.l	a2,a0
+	lea	SNoop(pc),a1
+	VX	VxCommand
+	move.l	(sp)+,vxs_Timeout(a2)
+	tst.l	vxs_Connected(a2)
+	bne.s	.ok
+	cmp.l	#VXERR_ABORT,vxs_Error(a2)
+	beq.s	.no
+.lost:	tst.l	g_Linked(a4)
+	bne.s	.again
+	move.l	#VXERR_NOCONN,vxs_Error(a2)
+	bra.s	.no
+.again:	lea	g_Tmp(a4),a1		; "Reconnecting to host..."
+	lea	MsgRecon(pc),a0
+	jsr	StrCopy
+	lea	g_Url+vxu_Host(a4),a0
+	jsr	StrCopy
+	lea	SDots(pc),a0
+	jsr	StrCopy
+	move.l	g_SayFn(a4),d0
+	beq.s	.conn
+	move.l	d0,a1
+	lea	g_Tmp(a4),a0
+	jsr	(a1)
+.conn:	move.l	a2,a0
+	lea	g_Url+vxu_Host(a4),a1
+	move.l	g_Url+vxu_Port(a4),d0
+	VX	VxConnect
+	tst.l	d0
+	beq.s	.no
+	move.l	a2,a0
+	move.l	a2,-(sp)
+	lea	g_Url+vxu_User(a4),a1
+	lea	g_Url+vxu_Pass(a4),a2
+	VX	VxLogin
+	move.l	(sp)+,a2
+	tst.l	d0
+	beq.s	.half
+	tst.b	(a3)			; its directory
+	bne.s	.cwd
+	lea	g_Url+vxu_Path(a4),a3
+	tst.b	(a3)
+	beq.s	.ok
+.cwd:	lea	g_Tmp(a4),a1
+	lea	SCwd(pc),a0
+	jsr	StrCopy
+	move.l	a3,a0
+	jsr	StrCopy
+	move.l	a2,a0
+	lea	g_Tmp(a4),a1
+	VX	VxCommand
+	tst.l	d0
+	beq.s	.no
+	cmp.l	#400,d0
+	blo.s	.ok
+	move.l	#VXERR_REFUSED,vxs_Error(a2)
+	bra.s	.no
+.half:	move.l	vxs_Error(a2),-(sp)	; (not logged in: closed)
+	move.l	a2,a0
+	VX	VxQuit
+	move.l	(sp)+,vxs_Error(a2)
+.no:	moveq	#0,d0
+	bra.s	.x
+.ok:	bsr.s	Used
+	moveq	#1,d0
+.x:	movem.l	(sp)+,a2-a3
+	rts
+
+SNoop:		dc.b	"NOOP",0
+SCwd:		dc.b	"CWD ",0
+MsgRecon:	dc.b	"Reconnecting to ",0
+SDots:		dc.b	"...",0
+	even
+
+; Fresh - connected, and checked or connected less than IDLE_CHECK
+; seconds ago?  Out: d0 = 1 if so (no need to ask the server)
+Fresh:	move.l	g_Sess(a4),a0
+	tst.l	vxs_Connected(a0)
+	beq.s	.no
+	bsr	Ticks
+	sub.l	g_Used(a4),d0
+	bmi.s	.no			; (midnight)
+	cmp.l	#IDLE_CHECK*50,d0
+	bhs.s	.no
+	moveq	#1,d0
+	rts
+.no:	moveq	#0,d0
+	rts
+
+; Used - the connection checked (or made) now
+Used:	bsr	Ticks
+	move.l	d0,g_Used(a4)
 	rts
 
 ;--------------------------------------------------------------------

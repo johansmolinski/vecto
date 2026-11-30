@@ -373,8 +373,7 @@ BgIdle:
 .r:	tst.l	g_DirtyR(a4)
 	beq.s	.x
 	clr.l	g_DirtyR(a4)
-	move.l	g_Sess(a4),a0
-	tst.l	vxs_Connected(a0)
+	tst.l	g_Linked(a4)
 	beq.s	.x
 	moveq	#1,d0
 	jsr	Again

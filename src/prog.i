@@ -45,6 +45,8 @@ LINE_MAX	equ	1024
 OUT_SIZE	equ	1024
 ARGV_MAX	equ	8		; words of an interactive command
 STATUS_MAX	equ	160
+IDLE_CHECK	equ	5		; s idle: NOOP before the next command
+NOOP_WAIT	equ	10		; s for its reply (else: gone)
 
 RC_OK		equ	0
 RC_WARN		equ	5
@@ -173,6 +175,9 @@ g_ProgStart	rs.l	1		; the transfer's start (ticks)
 g_ProgLast	rs.l	1		; the last progress shown (ticks)
 g_ProgName	rs.l	1		; the file being transferred
 g_ProgFn	rs.l	1		; the front end's progress routine
+g_SayFn		rs.l	1		; ... its routine for a line (a0)
+g_Linked	rs.l	1		; connected by the user: Revive
+g_Used		rs.l	1		; the connection's last check (Ticks)
 g_Files		rs.l	1		; files transferred in a batch
 g_Failed	rs.l	1		; ... and those that failed
 g_BatchBytes	rs.l	1		; bytes in a batch
@@ -230,7 +235,7 @@ g_RSide		rs.b	SD_SIZEOF	; the remote list
 g_LSide		rs.b	SD_SIZEOF	; the local list
 g_NewGad	rs.b	gng_SIZEOF
 g_LPath		rs.b	PATH_MAX	; the local drawer
-g_RPath		rs.b	PATH_MAX	; the remote directory
+g_RPath		rs.b	PATH_MAX	; the remote directory (Revive's)
 g_Site		rs.b	PATH_MAX	; the address typed
 g_Ask		rs.b	PATH_MAX	; AskString's text
 g_Title		rs.b	STATUS_MAX

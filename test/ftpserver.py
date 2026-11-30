@@ -12,6 +12,7 @@ write.  Options make it behave like other servers:
     --no-pasv     PASV refused (500): EPSV only
     --slow N      data connections send N bytes a second
     --one         one connection at a time: a second one gets 421
+    --idle N      after N seconds without a command: 421, closed
     --log FILE    the commands received, one a line
 """
 import os
@@ -26,9 +27,12 @@ PORT = int(ARGS[0])
 ROOT = os.path.realpath(ARGS[1])
 OPT = set(a for a in ARGS[2:] if a.startswith("--"))
 SLOW = 0
+IDLE = None
 LOG = None
 if "--slow" in ARGS:
     SLOW = int(ARGS[ARGS.index("--slow") + 1])
+if "--idle" in ARGS:
+    IDLE = int(ARGS[ARGS.index("--idle") + 1])
 if "--log" in ARGS:
     LOG = open(ARGS[ARGS.index("--log") + 1], "a", buffering=1)
 ACTIVE = [0]
@@ -155,9 +159,16 @@ class Session(threading.Thread):
 
     def serve(self):
         self.reply("220 Vecto test server ready")
+        self.c.settimeout(IDLE)
         try:
             while True:
-                line = self.f.readline()
+                try:
+                    line = self.f.readline()
+                except TimeoutError:
+                    if LOG:
+                        LOG.write("(idle: closed)\n")
+                    self.reply("421 Timeout.")
+                    break
                 if not line:
                     break
                 line = line.decode("latin-1").rstrip("\r\n")

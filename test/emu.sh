@@ -16,6 +16,8 @@
 #   2123  a slow one (20 KB/s), for progress and stopping
 #   2124  one that allows one connection at a time (transfers then go
 #         on the window's connection)
+#   2125  one that closes connections idle for 3 s (421), as servers
+#         do after a while: Vecto connects again
 # MODEL=A600 runs the tests on a 68000 (Vecto is 68000 code), with the
 # A600's Kickstart 3.1 (AMIGA_DIR/a600.rom).
 set -eu
@@ -106,6 +108,8 @@ SRV="$SRV $!"
 python3 "$ROOT/test/ftpserver.py" 2123 "$B/ftproot" --slow 20000 --log "$B/ftp2123.log" 2>"$B/ftp2123.err" &
 SRV="$SRV $!"
 python3 "$ROOT/test/ftpserver.py" 2124 "$B/ftproot" --one --log "$B/ftp2124.log" 2>"$B/ftp2124.err" &
+SRV="$SRV $!"
+python3 "$ROOT/test/ftpserver.py" 2125 "$B/ftproot" --idle 3 --log "$B/ftp2125.log" 2>"$B/ftp2125.err" &
 SRV="$SRV $!"
 XVFB=""
 if [ $AUTO = 1 ]; then

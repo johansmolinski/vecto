@@ -11,7 +11,7 @@
 	xref	PutError,FmtSize,StrCopy,PutPad,StrICmp
 	xref	GetFile,PutFile,GetTree,PutTree,GetPattern,PutPattern
 	xref	BaseName,RemoteJoin,LocalJoin,IsPattern,XferStart,Rate,Percent
-	xref	ReadLocalDir,FreeDir,DirIndex,CheckBreak
+	xref	ReadLocalDir,FreeDir,DirIndex,CheckBreak,Revive,Used
 
 CSI	equ	-101		; $9b (a byte for moveq)
 
@@ -72,6 +72,8 @@ CliMain:
 	move.l	a0,vxs_ReplyHook(a2)
 	lea	CliProg(pc),a0
 	move.l	a0,g_ProgFn(a4)
+	lea	CliSay(pc),a0
+	move.l	a0,g_SayFn(a4)
 	jsr	XferStart
 	clr.l	g_Rc(a4)
 	move.l	g_Args+ARG_URL(a4),d0
@@ -128,6 +130,8 @@ OpenUrl:
 	movem.l	d2/a2-a3,-(sp)
 	move.l	d0,d2
 	move.l	g_Chatty(a4),g_Echo(a4)
+	clr.l	g_Linked(a4)
+	clr.b	g_RPath(a4)
 	move.l	g_Sess(a4),a3
 	tst.l	vxs_Connected(a3)
 	beq.s	.c
@@ -161,7 +165,10 @@ OpenUrl:
 	move.l	a3,a0
 	VX	VxQuit
 	bra.s	.fail
-.in:	tst.l	d2			; its directory
+.in:	moveq	#1,d0			; (lost later: made again)
+	move.l	d0,g_Linked(a4)
+	jsr	Used
+	tst.l	d2			; its directory
 	beq.s	.ok
 	lea	g_Url+vxu_Path(a4),a1
 	tst.b	(a1)
@@ -985,21 +992,48 @@ Cmds:	CMD	"open",CmdOpen
 	CMD	"?",CmdHelp
 	dc.w	0
 
-; Need - a connection, and d0 arguments at least (after the command)
+; Need - a connection, and d0 arguments at least (after the command).
+; A connection the server closed meanwhile (an idle timeout) is made
+; again (Revive).
 ; Out: d0 = 1 if so (else a message, d0 = 0)
 Need:	cmp.l	g_Argc(a4),d0
 	bhs.s	.usage
-	move.l	g_Sess(a4),a0
-	tst.l	vxs_Connected(a0)
+	lea	g_RPath(a4),a0
+	jsr	Revive
+	bne.s	.x
+	tst.l	g_Linked(a4)
 	beq.s	.noconn
-	moveq	#1,d0
-	rts
+	suba.l	a0,a0
+	jsr	PutError
+	moveq	#0,d0
+.x:	rts
 .usage:	lea	MsgArgs(pc),a0
 	bra.s	.m
 .noconn:
 	lea	MsgNotConn(pc),a0
 .m:	jsr	PutStr
 	moveq	#0,d0
+	rts
+
+; CliSay - g_SayFn: line a0 (not with QUIET)
+CliSay:	tst.l	g_Quiet(a4)
+	bne.s	.x
+	jsr	PutStr
+	jsr	PutNL
+	jsr	FlushOut
+.x:	rts
+
+; Where - after a directory change: the directory (PWD) into g_RPath,
+; for Revive.  Out: d0 = 1
+Where:	clr.b	g_RPath(a4)
+	move.l	g_Sess(a4),a0
+	VX	VxPwd
+	tst.l	d0
+	beq.s	.x
+	move.l	d0,a0
+	lea	g_RPath(a4),a1
+	jsr	StrCopy
+.x:	moveq	#1,d0
 	rts
 
 ; NeedArgs - d0 arguments at least (no connection needed)
@@ -1056,6 +1090,7 @@ Num:	moveq	#0,d0
 	rts
 
 CmdClose:
+	clr.l	g_Linked(a4)
 	move.l	g_Sess(a4),a0
 	VX	VxQuit
 	moveq	#1,d0
@@ -1117,7 +1152,8 @@ CmdCd:	moveq	#1,d0
 	beq.s	.x
 	lea	SCwd(pc),a0
 	move.l	g_Argv+4(a4),a1
-	bra	Simple
+	bsr	Simple
+	bne	Where
 .x:	rts
 
 CmdCdup:
@@ -1126,7 +1162,8 @@ CmdCdup:
 	beq.s	.x
 	lea	SCdup(pc),a0
 	suba.l	a1,a1
-	bra	Simple
+	bsr	Simple
+	bne	Where
 .x:	rts
 
 CmdPwd:	moveq	#0,d0

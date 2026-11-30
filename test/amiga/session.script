@@ -6,6 +6,8 @@ VECTO:Vecto <VECTO:t/cmds >VECTO:r/s-script.out
 Echo >>VECTO:r/session.txt "script rc=$RC"
 VECTO:Vecto <VECTO:t/cmds2 >VECTO:r/s-script2.out
 Echo >>VECTO:r/session.txt "script2 rc=$RC"
+VECTO:Vecto ftp://test:secret@127.0.0.1:2125/ CMD="cd pub; !Wait 6; pwd; get readme.txt VECTO:r/idle.txt; !Wait 6; ls aminet" >VECTO:r/s-idle.out
+Echo >>VECTO:r/session.txt "idle rc=$RC"
 MakeDir VECTO:r/files
 VECTO:Vecto ftp://127.0.0.1:2121/pub/aminet game.lha tool.lha TO=VECTO:r/files >VECTO:r/s-files.out
 Echo >>VECTO:r/session.txt "files rc=$RC"

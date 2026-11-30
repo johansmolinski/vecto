@@ -58,6 +58,14 @@ for want in ("Active mode", "Passive mode", "Unknown command: bogus", "200 NOOP 
         fail.append(f"script2: no {want!r}")
 if "Not connected" in s2:
     fail.append("script2: went on after the failure")
+rc("idle", 0)               # the server closed it twice meanwhile
+i = out("idle")
+if i.count("Reconnecting to 127.0.0.1...") != 2 or "\n/pub\n" not in i or "util" not in i:
+    fail.append(f"idle: {i!r}")
+same(os.path.join(d, "idle.txt"), open(os.path.join(root, "pub", "readme.txt"), "rb").read())
+log5 = open(os.path.join(d, "..", "ftp2125.log")).read().splitlines()
+if log5.count("(idle: closed)") < 2 or log5.count("CWD /pub") != 2:
+    fail.append(f"idle: the server's log: {log5!r}")
 rc("files", 0)
 same(os.path.join(d, "files", "game.lha"), data(1234, 5))
 same(os.path.join(d, "files", "tool.lha"), data(20000, 11))

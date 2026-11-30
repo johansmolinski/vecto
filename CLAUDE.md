@@ -47,7 +47,8 @@ program) and `vecto.library` (the FTP engine, shared with Velox's
 - `test/emu.sh --auto [TEST...]`: FS-UAE (A1200, Kickstart and
   Workbench 3.1, `build/` as `VECTO:`), with test FTP servers on 2121
   (modern), 2122 (old: DOS LIST, no FEAT, PASV refused), 2123 (slow,
-  20 KB/s) and 2124 (one connection at a time). `TEST.prep` makes files first, `TEST.host` drives the GUI
+  20 KB/s), 2124 (one connection at a time) and 2125 (closes idle
+  connections after 3 s). `TEST.prep` makes files first, `TEST.host` drives the GUI
   with keys (Velox's `test/xdrive.py`), `TEST.check` checks. Vecto's
   `LOG=` writes the GUI's events (status lines, paths, selections).
   Velox's emulator tests use port 2121 too: never run both at once.

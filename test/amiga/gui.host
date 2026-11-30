@@ -103,6 +103,22 @@ try:
     if sum(1 for l in lines() if l == "queued hello.txt") != 1:
         raise AssertionError("hello.txt queued again: %r" % lines()[-12:])
     step("the next on the window's at once")
+    a.key("Tab")                     # a server that closes idle connections
+    a.key("amiga+x")
+    a.type("ftp://127.0.0.1:2125/")
+    a.key("Return")
+    wait_line("rpath /", 3)
+    a.key("Left")
+    n = sum(1 for l in lines() if l == "sel pub")
+    a.key("Down", 2)                 # incoming/ pub/
+    wait_line("sel pub", n + 1)
+    time.sleep(6)                    # closed after 3 s
+    n = sum(1 for l in lines() if l == "rpath /pub")
+    a.key("Return")
+    wait_line("rpath /pub", n + 1)
+    if "status Reconnecting to 127.0.0.1..." not in lines():
+        raise AssertionError("not reconnected: %r" % lines()[-8:])
+    step("entered pub/ after the server closed the connection")
     a.key("amiga+q")
     step("ok")
 except Exception as e:
