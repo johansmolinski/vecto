@@ -62,7 +62,7 @@ wrong directory.
 
 ```
 1.Work:> Vecto
-Vecto 0.1.0 - type help for the commands
+Vecto 0.1.1 - type help for the commands
 Vecto> open main.aminet.net
 Vecto> cd comm/tcp
 Vecto> mget vecto#?

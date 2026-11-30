@@ -53,4 +53,8 @@ Vecto is free software under the GNU General Public License version 3
 Changes in @VERSION@
 ----------------
 
-The first release.
+The first upload to Aminet. Since 0.1.0 on GitHub: transfers in the
+background, on a second connection, so the window keeps browsing (on
+servers that allow one connection, the window's connection is used);
+a transfer line with the progress bar and Stop; quitting during a
+transfer asks first.
