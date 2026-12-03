@@ -39,8 +39,12 @@ non-blocking; every wait goes through `WaitSock`:
   the mask go to `vxs_SigHook` (Vecto's GUI reads its window there:
   Stop, Esc, refresh, a new size), which says whether to stop.
 
-A stopped transfer closes the data connection, sends ABOR and reads
-its replies (426 then 226, or one 226), keeping the error. If the
+A stopped transfer closes the data connection, sends ABOR and NOOP,
+and reads the replies up to NOOP's 200, keeping the error. How many
+come before it depends on when the server saw ABOR: 426 and 226 during
+the transfer, but 226 and another 225/226 when the transfer had just
+ended (its reply, then ABOR's), so counting them would leave the
+session one reply behind. If the
 control connection fails (a send or a read fails, or the server says
 421, as it does after an idle timeout), the session is closed and can
 connect again.

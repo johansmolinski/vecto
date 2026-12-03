@@ -6,7 +6,7 @@
 	include	"vxlib.i"
 
 	xdef	DataList,DataRetr,DataStor,DataGetFile,DataPutFile
-	xref	Cmd,ReadReply,SetType,SesSize,SesTime
+	xref	Cmd,SendCmd,ReadReply,SetType,SesSize,SesTime,SesClose
 	xref	SockConnect,NetListen,NetAccept,WaitSock,SendAll,CloseSock
 	xref	ParseNum,ParseLine,NowSeconds,SecsToStamp,Div10
 
@@ -620,10 +620,15 @@ Progress:
 	jsr	(a6)
 .x:	rts
 
-; Abort - a transfer stopped: close the data connection, ABOR, read the
-; replies (426 and 226, or 226).  vxs_Error is kept.
+; Abort - a transfer stopped: close the data connection, send ABOR and
+; NOOP, and read the replies up to NOOP's 200.  How many come before it
+; depends on when the server saw ABOR: 426 and 226 (during the
+; transfer), 226 and 225/226 (the transfer had ended: its reply, then
+; ABOR's), or one.  The session is closed if NOOP's never comes.
+; vxs_Error is kept.
 Abort:
 	move.l	vxs_Error(a4),-(sp)
+	move.l	d2,-(sp)
 	lea	vxs_Data(a4),a0
 	jsr	CloseSock
 	lea	vxs_Listen(a4),a0
@@ -632,13 +637,21 @@ Abort:
 	beq.s	.x
 	lea	CAbor(pc),a0
 	suba.l	a1,a1
-	jsr	Cmd
-	cmp.l	#400,d0
-	blo.s	.x
-	cmp.l	#500,d0
-	bhs.s	.x
-	jsr	ReadReply
-.x:	move.l	(sp)+,vxs_Error(a4)
+	jsr	SendCmd
+	beq.s	.x
+	lea	CNoop(pc),a0
+	suba.l	a1,a1
+	jsr	SendCmd
+	beq.s	.x
+	moveq	#5,d2			; (6 replies at most)
+.r:	jsr	ReadReply
+	beq.s	.x
+	cmp.l	#200,d0
+	dbeq	d2,.r
+	beq.s	.x
+	jsr	SesClose		; out of step: start again
+.x:	movem.l	(sp)+,d2
+	move.l	(sp)+,vxs_Error(a4)
 	rts
 
 ;--------------------------------------------------------------------
@@ -785,6 +798,7 @@ CStor:	dc.b	"STOR",0
 CAppe:	dc.b	"APPE",0
 CRest:	dc.b	"REST",0
 CAbor:	dc.b	"ABOR",0
+CNoop:	dc.b	"NOOP",0
 CPasv:	dc.b	"PASV",0
 CEpsv:	dc.b	"EPSV",0
 CPort:	dc.b	"PORT",0
